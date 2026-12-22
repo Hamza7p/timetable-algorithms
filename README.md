@@ -10,32 +10,17 @@
 من صفحة «الجدول النهائي» ← «تنزيل PDF»: صفحة A4 أفقية لكل سنة واختصاص.
 
 ## البنية
-    app/core/models.py       توصيف المسألة وبنى البيانات (مكتمل)
-    app/core/sessions.py     الجلسات والزمن              TODO Hamza
-    app/core/state.py        فضاء الحالات                TODO Abd
-    app/core/constraints.py  القيود الصلبة               TODO Kheir
-    app/core/domain.py       المجالات والتقليم           TODO Joulie
-    app/core/search.py       DFS مع التراجع والقياس      TODO Zienab
-    app/schema.py, storage.py, server.py, static/        البنية والواجهة (مكتملة)
-    data/testcases/          حالات الاختبار
-    data/samples/            جداول توضيحية لمعاينة الواجهة
-    data/archive.db          الأرشيف (يُنشأ تلقائياً)
+على نمط ملف Batchies: صنف المسألة `Timetable` ثم خوارزميات البحث. التفاصيل في `PROJECT_GUIDE.md`.
 
-## توزيع العمل
-| الاسم | الدوال | تحليل في التقرير |
+| الملف | المسؤول | المحتوى |
 |---|---|---|
-| Hamza | build_sessions, times_overlap, students_overlap, fits_availability | توصيف المسألة وتمثيل الجلسات |
-| Abd | initial_state, apply, undo, is_goal, validate_solution | تمثيل الحالة وأثره على الذاكرة |
-| Kheir | no_student_conflict, no_instructor_or_room_conflict, room_type_matches, within_availability, is_consistent | نمذجة القيود الصلبة |
-| Joulie | generate_domain, quick_infeasibility_check, forward_check, order_values | أثر التقليم على عدد الحالات |
-| Zienab | select_variable, backtrack, solve, measure | لماذا DFS مع التراجع، ونتائج الأداء |
+| app/core/hamza.py | Hamza | الجلسات والزمن + BFS |
+| app/core/abd.py | Abd | الانتقال والهدف والمسار + DFS |
+| app/core/kheir.py | Kheir | القيود الصلبة + UCS |
+| app/core/joulie.py | Joulie | الحالات التالية + A* |
+| app/core/zienab.py | Zienab | DFS مع التراجع والتحقق |
 
-الأعباء متقاربة: عدد الدوال 4 أو 5، ودوال Abd والقيود قصيرة.
-
-## ترتيب العمل المقترح
-Hamza ← Abd ← Kheir ← Joulie ← Zienab. يمكن العمل بالتوازي لأن تواقيع الدوال ثابتة.
-كل تعليق بالشكل `# // TODO Name` (لأن `//` وحدها ليست تعليقاً في Python).
-احذف سطر `raise NotImplementedError` بعد كتابة الدالة، فتتحدث صفحة «مهام الفريق».
+    python main.py --case easy --algorithm recursive
 
 ## افتراضات اعتُمدت (راجعوها مع المدرّس)
 1. «متاح / تستطيع» قيد صلب، و«يفضّل» قيد مرن يُخزَّن ولا يُطبَّق في هذه المرحلة.

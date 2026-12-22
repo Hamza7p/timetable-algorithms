@@ -4,7 +4,7 @@ import re
 from pathlib import Path
 
 CORE = Path(__file__).resolve().parent / "core"
-FILES = ("sessions.py", "state.py", "constraints.py", "domain.py", "search.py")
+FILES = ("hamza.py", "abd.py", "kheir.py", "joulie.py", "zienab.py")
 
 
 def tasks():
@@ -18,7 +18,10 @@ def tasks():
             out.append({"file": name, "owner": owner, "function": "syntax error",
                         "title": "", "done": False})
             continue
-        for node in tree.body:
+        nodes = []
+        for node in tree.body:      # الدوال العامة ودوال الأصناف
+            nodes += node.body if isinstance(node, ast.ClassDef) else [node]
+        for node in nodes:
             if not isinstance(node, ast.FunctionDef) or node.name.startswith("_"):
                 continue
             pending = any(

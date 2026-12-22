@@ -7,7 +7,8 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 from . import progress, schema, storage
-from .core import search, sessions as sessions_mod, state as state_mod
+from .core import runner
+from .core.timetable import Timetable
 
 ROOT = Path(__file__).resolve().parent.parent
 STATIC = ROOT / "app" / "static"
@@ -38,12 +39,11 @@ def run_solver(data):
     except schema.ValidationError as e:
         return {"status": "invalid", "errors": e.errors}
     try:
-        result = search.measure(problem, TIME_LIMIT)
+        result, _ = runner.solve(problem, "recursive", TIME_LIMIT)
         out = asdict(result)
         if result.status == "solved":
-            built = sessions_mod.build_sessions(problem)
-            out["sessions"] = [asdict(s) for s in built]
-            out["violations"] = state_mod.validate_solution(problem, built, result.placements)
+            out["sessions"] = [asdict(s) for s in Timetable.build_sessions(problem)]
+            out["violations"] = Timetable.validate_solution(problem, result.placements)
         return out
     except NotImplementedError as e:
         return {"status": "not_implemented", "task": str(e), "sample": find_sample(data)}

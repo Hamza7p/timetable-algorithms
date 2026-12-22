@@ -36,11 +36,11 @@
 ### 2.1 صياغتها كبحث في فضاء الحالات
 | العنصر | في مسألتنا | في الكود |
 |---|---|---|
-| الحالة الابتدائية | جدول فارغ، كل الجلسات متبقية | `initial_state` |
-| الحالة | جدول جزئي | `State(sessions, assignments, unassigned)` |
-| الانتقال | وضع جلسة متبقية في (يوم، بداية، مكان) دون خرق قيد | `apply` بعد `is_consistent` |
-| اختبار الهدف | لا جلسات متبقية | `is_goal` |
-| التراجع | حذف آخر إسناد | `undo` |
+| الحالة الابتدائية | جدول فارغ، كل الجلسات متبقية | `Timetable.load_problem` |
+| الحالة | جدول جزئي | كائن `Timetable` |
+| الانتقال | وضع جلسة متبقية في (يوم، بداية، مكان) دون خرق قيد | `place` بعد `can_place` |
+| اختبار الهدف | لا جلسات متبقية | `is_final_state` |
+| التراجع | العودة إلى الحالة الأب | `dfs_recursive` |
 
 ### 2.2 صياغتها كمسألة تلبية قيود (CSP)
 - **المتحولات:** الجلسات.
@@ -53,20 +53,15 @@
 لكل جلسة حتى نحو 100 قيمة (5 أيام × 7 أو 8 بدايات × 2 أو 3 أماكن). الحالة الصعبة فيها 30 جلسة، فالحد الأعلى بحدود 100³⁰ = 10⁶⁰. لذلك لا يمكن تجريب كل الاحتمالات، والتقليم ضروري.
 
 ### 2.4 لماذا DFS مع التراجع؟
-- عمق الشجرة معروف ومحدود، ويساوي عدد الجلسات.
-- كل الحلول على العمق نفسه، فلا فائدة من BFS.
-- BFS يخزن مستويات كاملة من الجداول الجزئية، فتنفجر الذاكرة.
-- يكفي DFS الاحتفاظ **بالمسار الحالي** فقط، ونعدّل الحالة في مكانها.
-- لا نحتاج تخزين الحالات المزارة: إذا اخترنا الجلسة التالية بقاعدة واحدة وجرّبنا كل قيمة مرة، فلا يتكرر الجدول الجزئي نفسه في فرعين.
+- عمق الشجرة يساوي عدد الجلسات، وكل الحلول على العمق الأخير.
+- BFS و UCS و A* تولّد تقريباً كل المستويات قبل بلوغ العمق الأخير، فتنفد المهلة والذاكرة.
+- DFS ينزل مباشرة نحو جدول مكتمل، ولا يتراجع إلا عند الفشل.
 
 ### 2.5 أثر التمثيل على الذاكرة
-| التمثيل | الذاكرة |
-|---|---|
-| نسخ الجدول كاملاً في كل عقدة | O(n²) على المسار |
-| تعديل الحالة بـ `apply` / `undo` | O(n) للإسنادات |
-| نسخ المجالات عند Forward Checking | O(n² × d) في أسوأ حالة، وهي الكلفة الأكبر |
-
-حيث n عدد الجلسات و d حجم المجال. Forward Checking يدفع ذاكرة وزمناً أكثر في كل عقدة مقابل عقد أقل بكثير. **قيسوا الفرق في تقريركم** بتشغيل الحالات مع التقليم وبدونه.
+على نمط `Batchies`، كل انتقال ينشئ **كائناً جديداً** بنسخة من الإسنادات ومؤشر إلى الأب.
+- التراجع بسيط: نترك الابن ونعود إلى الأب.
+- الكلفة: O(n) لكل حالة، وتتضاعف لأننا نولّد كل الأبناء دفعة واحدة (O(n² × d) على المسار).
+- `visited` يخزّن كل حالة مزارة. ولأننا نتفرّع على **جلسة واحدة** في كل حالة، فلا تتكرر الجداول، ويمكن الاستغناء عنه في DFS. **جرّبوا حذفه وقيسوا الفرق**، فهذا سؤال الوظيفة نفسه.
 
 ---
 
@@ -75,293 +70,170 @@
 ### 3.1 الملفات
 ```
 timetable/
-├── run.py                 تشغيل الخادم
-├── app/
-│   ├── core/
-│   │   ├── models.py      بنى البيانات (مكتمل)
-│   │   ├── sessions.py    Hamza
-│   │   ├── state.py       Abd
-│   │   ├── constraints.py Kheir
-│   │   ├── domain.py      Joulie
-│   │   └── search.py      Zienab
-│   ├── schema.py          التحقق من المدخلات (مكتمل)
-│   ├── storage.py         الأرشفة في SQLite (مكتمل)
-│   ├── progress.py        متابعة مهام TODO (مكتمل)
-│   ├── server.py          الخادم (مكتمل)
-│   └── static/            الواجهة وتصدير PDF (مكتملة)
-├── data/testcases/        حالات الاختبار
+├── main.py                تشغيل الخوارزميات من الطرفية
+├── run.py                 تشغيل الواجهة
+├── app/core/
+│   ├── models.py          بنى البيانات                      (مكتمل)
+│   ├── timetable.py       صنف المسألة Timetable            (مكتمل)
+│   ├── runner.py          التشغيل وقياس الأداء              (مكتمل)
+│   ├── hamza.py           ModelingPart     + bfs
+│   ├── abd.py             StatePart        + dfs
+│   ├── kheir.py           ConstraintsPart  + ucs
+│   ├── joulie.py          SuccessorsPart   + astar
+│   └── zienab.py          BacktrackingPart + dfs_recursive
+├── app/ (server, schema, storage, static)                   (مكتملة)
+├── data/testcases/
 └── tests/test_solver.py
 ```
+ملفات الأشخاص **لا يستورد أحدها من الآخر**. كل جزء يصل إلى عمل الآخرين عبر `self`.
 
-### 3.2 بنى البيانات (اقرؤوها جميعاً قبل البدء)
-| البنية | أهم الحقول |
-|---|---|
-| `Problem` | قواميس `rooms` و `instructors` و `courses` ومفتاحها المعرّف |
-| `Session` | `id, course_id, kind, year, specializations, instructor_id, duration, group, groups_total` |
-| `Placement` | `session_id, day, start, room_id` |
-| `State` | `sessions` (قاموس) · `assignments` (معرّف ← Placement) · `unassigned` (قائمة) |
-| `SearchStats` | `nodes, backtracks, time_ms, memory_kb` |
-| `SolveResult` | `status, placements, stats` |
+### 3.2 المقابلة مع ملف Batchies
+| Batchies | Timetable | صاحبها |
+|---|---|---|
+| `INIT_Grid` / `SOLVE_Grid` | حالات `data/testcases` (الهدف: كل الجلسات مجدولة) | مكتمل |
+| `load_board` | `load_problem` | مكتمل، ويستدعي `build_sessions` |
+| `is_final_state` | `is_final_state` | Abd |
+| `can_press` | `can_place` | Kheir |
+| `get_neighbors_values` | `get_candidate_values` | Joulie |
+| `press` | `place` | Abd |
+| `get_possible_next_states` | `get_possible_next_states` | Joulie |
+| `__eq__` / `__hash__` | تعتمد على `state_key` | Abd |
+| `print_path` | `print_path`، ويعتمد على `get_path` | مكتمل + Abd |
+| `bfs, dfs, ucs, astar, dfs_recursive` | الأسماء نفسها | واحدة لكل شخص |
 
-**اصطلاحات ثابتة**
-- اليوم نص: `"sun" "mon" "tue" "wed" "thu"`.
-- `start` رقم من 0 إلى 8، حيث 0 = 8:30 و 8 = 16:30.
-- التوفر قاموس `{"sun": {0,1,2}}`، والقيمة `None` تعني متاح دائماً.
-- `kind` إما `"lecture"` أو `"lab"`، ونوع المكان `"hall"` أو `"lab"`.
-
-### 3.3 مخطط الخوارزمية
+### 3.3 مخطط الخوارزمية الأساسية
 ```
-solve(problem)
- ├─ sessions ← build_sessions(problem)
- ├─ state    ← initial_state(sessions)
- ├─ domains  ← { s.id: generate_domain(problem, s) }
- ├─ إذا quick_infeasibility_check ≠ None → "infeasible"
- └─ backtrack(state, domains)
-      ├─ إذا is_goal → True
-      ├─ إذا انتهى الوقت → None
-      ├─ var ← select_variable(state, domains)
-      ├─ لكل p في order_values(state, var, domains):
-      │     nodes += 1
-      │     إذا is_consistent(p):
-      │         apply(state, p)
-      │         new ← forward_check(problem, state, domains)
-      │         إذا new ≠ None:
-      │             r ← backtrack(state, new)
-      │             إذا r ≠ False → أعد r
-      │         undo(state, var);  backtracks += 1
-      └─ أعد False
+runner.solve(problem)
+ ├─ start ← Timetable.load_problem(problem)
+ ├─ إذا start.quick_infeasibility_check() → "infeasible"
+ └─ dfs_recursive(start, visited)
+      ├─ إذا current في visited → None
+      ├─ إذا current.is_final_state() → current
+      ├─ لكل child في current.get_possible_next_states():
+      │     ├─ has_dead_end()؟ → لا أبناء
+      │     ├─ var ← select_variable()
+      │     └─ place(p) لكل p في order_values(var)
+      │     result ← dfs_recursive(child)
+      │     إذا result ≠ None → أعده
+      │     backtracks += 1
+      └─ None
 ```
+المهلة وعدّ الحالات يقوم بهما `timetable.py` تلقائياً، فلا تكتبوهما في دوالكم.
+
+### 3.4 اصطلاحات ثابتة
+- اليوم: `"sun" "mon" "tue" "wed" "thu"`. و `start` من 0 (8:30) إلى 8 (16:30).
+- التوفر `{"sun": {0,1,2}}`، و `None` تعني متاح دائماً.
+- `self.sessions` قاموس الجلسات، و `self.assignments` من معرف الجلسة إلى `Placement`، و `self.problem` المعطيات.
 
 ---
 
 ## 4. أقسام الفريق
 
-**قواعد عامة للجميع**
-- ابحث في ملفك عن `// TODO <اسمك>`.
-- لا تغيّر تواقيع الدوال، فزملاؤك يعتمدون عليها.
-- احذف سطر `raise NotImplementedError` بعد كتابة الدالة.
-- ملفات الاختبار التجريبية أدناه احفظها داخل مجلد `timetable` وشغّلها بـ `python اسم_الملف.py`. إذا لم يظهر أي خطأ فالدوال سليمة في هذه الأمثلة.
+**للجميع:** ابحث عن `// TODO <اسمك>`، ولا تغيّر التواقيع، واحذف `raise NotImplementedError` بعد الكتابة. احفظ ملف الاختبار داخل مجلد `timetable`، وشغّله بـ `python اسم_الملف.py`، وعدم ظهور خطأ يعني نجاح الأمثلة.
 
 ---
 
-## Hamza
+## Hamza — `app/core/hamza.py`
+ابدأ أولاً، فـ `load_problem` يعتمد على `build_sessions`.
 
-**ملفك:** `app/core/sessions.py` — الأساس الذي يبني عليه الجميع، فابدأ أولاً.
+1. **`build_sessions`**: لكل مقرر محاضرة `"<course>:L"`، ولكل فئة `g` جلسة `"<course>:P<g>"` بمهندس `lab_instructors[(g-1) % len(...)]`، مع `group` و `groups_total`.
+2. **`times_overlap`**: اليوم نفسه، وكل فترة تبدأ قبل نهاية الأخرى.
+3. **`students_overlap`**: سنة أو اختصاص مختلف ← لا. محاضرة ← نعم. المقرر نفسه ← الفئة نفسها فقط. غير ذلك قارن المجالين `[(g-1)/N, g/N)`، واضرب بـ `Na × Nb` لتبقى الأعداد صحيحة.
+4. **`fits_availability`**: داخل الدوام، وكل ساعة ضمن `available.get(day, set())`.
+5. **`bfs`**: مثل `bfs` في ملف Batchies تماماً: `deque` و `visited` و `get_possible_next_states`.
 
-### 1) `build_sessions(problem) -> List[Session]`
-لكل مقرر في `problem.courses.values()`:
-- أنشئ محاضرة بالمعرف `"<course>:L"`، ومدرسها `lecture_instructor` ومدتها `lecture_duration`.
-- أنشئ لكل فئة `g` من 1 إلى `lab_groups` جلسة `"<course>:P<g>"`.
-- مهندسها `lab_instructors[(g - 1) % len(lab_instructors)]`.
-- املأ `group = g` و `groups_total = lab_groups`.
-- إذا كان `lab_groups = 0` فلا توجد جلسات عملية.
-
-### 2) `times_overlap`
-الفترة `[start, start+dur)`. تتقاطع فترتان إذا كان اليوم نفسه، وبدأت كل منهما **قبل** نهاية الأخرى.
-- `("sun",0,2)` و `("sun",2,2)` ← لا (متلاصقتان).
-- `("sun",0,3)` و `("sun",2,2)` ← نعم.
-
-### 3) `students_overlap(a, b)`
-طبّق القواعد بالترتيب:
-1. سنة مختلفة، أو لا اختصاص مشترك ← `False`.
-2. إحداهما محاضرة ← `True`.
-3. المقرر نفسه ← `True` فقط إذا كانت الفئة نفسها.
-4. مقرران مختلفان ← الفئة `g` من `N` تمثل المجال `[(g-1)/N, g/N)`. استخدم القاعدة نفسها في تقاطع الفترات. للابتعاد عن أخطاء الكسور اضرب الطرفين بـ `Na × Nb` فتبقى الأعداد صحيحة.
-
-مثال: الفئة 1 من 2 تتقاطع مع 1 و 2 من 3، ولا تتقاطع مع 3 من 3.
-
-### 4) `fits_availability(available, day, start, dur)`
-- يجب أن تكون `start >= 0` و `start + dur <= SLOTS_PER_DAY` (استورده من `models`).
-- إذا كان `available is None` فالنتيجة `True`.
-- وإلا يجب أن تكون **كل** الساعات من `start` إلى `start+dur-1` ضمن `available.get(day, set())`.
-
-### اختبارك (`try_hamza.py`)
 ```python
-from app.core.sessions import times_overlap, students_overlap, fits_availability
-from app.core.models import Session
-
-def lab(course, g, n):
-    return Session(f"{course}:P{g}", course, "lab", 4, ("AI",), "x", 2, g, n)
-
-assert not times_overlap("sun", 0, 2, "sun", 2, 2)
-assert times_overlap("sun", 0, 3, "sun", 2, 2)
-assert students_overlap(lab("a", 1, 2), lab("b", 2, 3))
-assert not students_overlap(lab("a", 1, 2), lab("b", 3, 3))
-assert not students_overlap(lab("a", 1, 2), lab("a", 2, 2))
-assert fits_availability(None, "sun", 7, 2)
-assert not fits_availability(None, "sun", 8, 2)
-assert not fits_availability({"sun": {0, 1}}, "sun", 1, 2)
+from app.core.hamza import ModelingPart as M
+assert not M.times_overlap("sun", 0, 2, "sun", 2, 2)
+assert M.times_overlap("sun", 0, 3, "sun", 2, 2)
+assert M.fits_availability(None, "sun", 7, 2)
+assert not M.fits_availability(None, "sun", 8, 2)
 ```
-
-**في التقرير:** توصيف المسألة، وتمثيل الجلسات، وافتراض تقاطع الفئات.
+**في التقرير:** توصيف المسألة، ونتائج BFS.
 
 ---
 
-## Abd
+## Abd — `app/core/abd.py`
+1. **`is_final_state`**: عدد الإسنادات يساوي عدد الجلسات.
+2. **`place`**: انسخ `self.assignments`، وأضف الإسناد، وأنشئ `type(self)(self, self.problem, self.sessions, new, action)`. **لا تعدّل `self`.**
+3. **`state_key`**: `frozenset` لقيم الإسنادات.
+4. **`get_path`**: تتبّع `parent` ثم اعكس القائمة.
+5. **`dfs`**: مثل `dfs` في Batchies: `stack` و `visited`. اعكس ترتيب الأبناء عند الدفع ليُجرَّب الأفضل أولاً.
 
-**ملفك:** `app/core/state.py` — تمثيل فضاء الحالات.
-
-### 1) `initial_state(sessions)`
-أعد `State` فيه: `sessions` قاموس من المعرف إلى الجلسة، و `assignments` فارغ، و `unassigned` قائمة كل المعرفات.
-
-### 2) `apply(state, placement)`
-أضف الإسناد إلى `assignments` واحذف المعرف من `unassigned`. **عدّل الحالة نفسها** ولا تعد نسخة.
-
-### 3) `undo(state, session_id)`
-العملية المعاكسة تماماً: احذفه من `assignments` وأعده إلى `unassigned`.
-
-### 4) `is_goal(state)`
-صحيح إذا كانت `unassigned` فارغة.
-
-### 5) `validate_solution(problem, sessions, placements) -> List[str]`
-تحقق مستقل من الناتج:
-1. ابدأ بحالة ابتدائية جديدة.
-2. لكل إسناد: إذا كانت الجلسة مكررة، أو `constraints.is_consistent` أعاد `False`، فأضف رسالة مخالفة. وإلا `apply`.
-3. في النهاية أضف رسالة لكل جلسة بقيت في `unassigned`.
-4. أعد القائمة، والقائمة الفارغة تعني جدولاً صحيحاً.
-
-> تحتاج دالة Kheir، فاستوردها داخل الدالة: `from .constraints import is_consistent`.
-
-### اختبارك (`try_abd.py`) — لا يحتاج عمل غيرك
 ```python
-from app.core.state import initial_state, apply, undo, is_goal
-from app.core.models import Session, Placement
+from app.core.models import Placement
+from app.core.timetable import Timetable
 
-s = Session("ml:L", "ml", "lecture", 4, ("AI",), "rana", 2)
-state = initial_state([s])
-assert state.unassigned == ["ml:L"] and not is_goal(state)
-apply(state, Placement("ml:L", "sun", 0, "H1"))
-assert is_goal(state) and "ml:L" in state.assignments
-undo(state, "ml:L")
-assert state.unassigned == ["ml:L"] and not state.assignments
+start = Timetable(None, None, {"a": None}, {})
+child = start.place(Placement("a", "sun", 0, "H1"))
+assert not start.is_final_state() and child.is_final_state()
+assert not start.assignments and child.parent is start
+assert child.get_path() == [start, child]
 ```
-
-**في التقرير:** تمثيل الحالة، والفرق بين التعديل في المكان ونسخ الجدول.
+**في التقرير:** تمثيل الحالة، وكلفة النسخ مقابل التعديل في المكان.
 
 ---
 
-## Kheir
+## Kheir — `app/core/kheir.py`
+جلسة الإسناد الجديد `self.sessions[p.session_id]`، وتقارنها مع `self.assignments.values()`.
 
-**ملفك:** `app/core/constraints.py` — كل دالة تعيد `True` إذا كان الإسناد **مقبولاً**.
+1. **`no_student_conflict`**: ارفض عند تقاطع الوقت **و** الطلاب.
+2. **`no_resource_conflict`**: ارفض عند تقاطع الوقت مع المدرس نفسه **أو** المكان نفسه.
+3. **`room_type_matches`**: محاضرة ← `"hall"`، وعملي ← `"lab"`.
+4. **`within_availability`**: `self.fits_availability` للمدرس وللمكان.
+5. **`can_place`**: غير مجدولة سابقاً، ثم الأربعة بـ `and` من الأرخص.
+6. **`ucs`**: مثل `ucs` في Batchies: `heapq` و `best`، والكلفة `g + child.cost`.
 
-الإسناد الجديد `p` لم يُطبَّق بعد. جلسته هي `state.sessions[p.session_id]`، وتقارنها مع كل إسناد في `state.assignments.values()`.
-
-### 1) `no_student_conflict`
-ارفض إذا وُجد إسناد يتقاطع معها زمنياً (`times_overlap`) **و** يشترك معها بالطلاب (`students_overlap`).
-
-### 2) `no_instructor_or_room_conflict`
-ارفض إذا وُجد إسناد متقاطع زمنياً له المدرس نفسه **أو** المكان نفسه.
-
-### 3) `room_type_matches`
-المحاضرة تحتاج `"hall"`، والعملي يحتاج `"lab"`. المكان هو `problem.rooms[p.room_id]`.
-
-### 4) `within_availability`
-استدعِ `fits_availability` مرتين: لتوفر المدرس ولتوفر المكان. يجب أن تنجحا معاً.
-
-### 5) `is_consistent`
-اربط الأربع بـ `and` بالترتيب من الأرخص: نوع المكان، ثم التوفر، ثم المدرس والمكان، ثم الطلاب.
-
-### اختبارك (`try_kheir.py`) — يحتاج دوال Hamza
 ```python
+# يحتاج دوال Hamza و Abd
 from app import schema
-from app.core import constraints as c
-from app.core.models import Session, Placement, State
+from app.core.models import Placement
+from app.core.timetable import Timetable
 from app.server import load_cases
 
 problem = schema.load_problem(load_cases()[0]["data"])
-a = Session("ml:L", "ml", "lecture", 4, ("AI",), "rana", 2)
-b = Session("kr:L", "kr", "lecture", 4, ("AI",), "samer", 2)
-state = State({a.id: a, b.id: b}, {a.id: Placement(a.id, "sun", 0, "H1")}, [b.id])
-
-assert not c.no_student_conflict(state, Placement(b.id, "sun", 1, "H1"))
-assert c.is_consistent(problem, state, Placement(b.id, "sun", 2, "H1"))
-assert not c.room_type_matches(problem, state, Placement(b.id, "mon", 0, "L1"))
+s = Timetable.load_problem(problem).place(Placement("ml:L", "sun", 0, "H1"))
+assert not s.can_place(Placement("kr:L", "sun", 1, "H1"))
+assert s.can_place(Placement("kr:L", "sun", 2, "H1"))
+assert not s.room_type_matches(Placement("kr:L", "mon", 0, "L1"))
 ```
-
-**في التقرير:** نمذجة كل قيد صلب، وأي الدوال تغطي أي قيد (1 إلى 6).
+**في التقرير:** نمذجة القيود الستة، ونتائج UCS.
 
 ---
 
-## Joulie
+## Joulie — `app/core/joulie.py`
+1. **`get_candidate_values`**: كل (يوم، بداية، مكان) يقبله `self.can_place`.
+2. **`get_possible_next_states`**: إذا اكتمل الجدول أو `has_dead_end()` أعد `[]`. وإلا تفرّع على **جلسة واحدة** من `select_variable()`، وطبّق `place` على `order_values`.
+3. **`quick_infeasibility_check`**: أعد سبباً إذا وُجدت جلسة بلا قيم، أو مدرس ساعاته أكثر من توفره، أو محاضرات دفعة أكثر من 45 ساعة.
+4. **`heuristic`**: عدد `self.unassigned`.
+5. **`astar`**: الطابور `(g + h, counter, g, state)`.
 
-**ملفك:** `app/core/domain.py` — التقليم، وهو ما يحدد سرعة البرنامج.
+> **انتبهي:** في `astar` بملف Batchies تُدفع الأولوية `child_cost + 1` ثم تُقارن مع `best`، فتُهمل كل الأبناء، ويطبع "No solution" رغم أن BFS يحلها بـ 11 خطوة. لهذا نخزّن `g` منفصلاً.
 
-### 1) `generate_domain(problem, session)`
-مرّ على كل يوم، وكل `start`، وكل مكان. احتفظ بالإسناد إذا حقق `room_type_matches` و `within_availability`. هاتان تحتاجان حالة، فمرّر `State({session.id: session})`.
-
-### 2) `quick_infeasibility_check(problem, sessions, domains)`
-أعد نص السبب عند أول حالة، وإلا `None`:
-- جلسة مجالها فارغ.
-- مدرس مجموع ساعات جلساته أكبر من ساعات توفره (تجاهل من توفره `None`).
-- دفعة مجموع ساعات محاضراتها أكبر من 45.
-
-> لا تجمع ساعات العملي للدفعة كلها، لأن فئات مختلفة قد تتزامن.
-
-### 3) `forward_check(problem, state, domains)`
-- أنشئ قاموساً **جديداً**.
-- لكل جلسة في `state.unassigned` أبقِ فقط القيم التي تحقق `is_consistent`.
-- إذا فرغ مجال أي جلسة أعد `None` فوراً.
-- لا تعدّل `domains` الأصلية، لأن Zienab تحتاجها بعد التراجع.
-
-### 4) `order_values(state, session_id, domains)`
-أعد **قائمة مرتبة**. ابدأ بالأبكر (`key=start`)، ثم جرّب تحسينها بـ Least Constraining Value وقارن النتائج.
-
-### اختبارك (`try_joulie.py`) — يحتاج دوال Hamza و Kheir
 ```python
+# يحتاج دوال Hamza و Abd و Kheir
 from app import schema
-from app.core import domain, sessions
+from app.core.timetable import Timetable
 from app.server import load_cases
 
-cases = {c["id"]: c for c in load_cases()}
-p = schema.load_problem(cases["easy"]["data"])
-s = sessions.build_sessions(p)[0]
-values = domain.generate_domain(p, s)
-assert len(values) == 40          # 5 أيام × 8 بدايات × مدرج واحد
-
-p = schema.load_problem(cases["no_lab"]["data"])
-ss = sessions.build_sessions(p)
-doms = {x.id: domain.generate_domain(p, x) for x in ss}
-assert domain.quick_infeasibility_check(p, ss, doms) is not None
+s = Timetable.load_problem(schema.load_problem(load_cases()[0]["data"]))
+assert len(s.get_candidate_values("ml:L")) == 40   # 5 أيام × 8 بدايات × مدرج
+assert s.heuristic() == 6
 ```
-
-**في التقرير:** عدد العقد مع `forward_check` وبدونه.
+**في التقرير:** أثر `heuristic`، ونتائج A*.
 
 ---
 
-## Zienab
+## Zienab — `app/core/zienab.py`
+1. **`select_variable`** (MRV): أقل عدد من `get_candidate_values`، وعند التساوي الأطول مدة.
+2. **`order_values`**: قيم الجلسة مرتبة بالأبكر.
+3. **`has_dead_end`**: أي جلسة غير مجدولة بلا قيم.
+4. **`validate_solution`**: ابدأ من `cls.load_problem(problem)`، ولكل إسناد: `can_place` ثم `place`، وإلا سجّلي مخالفة. أضيفي الجلسات غير المجدولة.
+5. **`dfs_recursive`**: مثل نظيرتها في Batchies، مع `current.meter.backtracks += 1` عند فشل ابن.
 
-**ملفك:** `app/core/search.py` — تجمعين عمل الفريق كله.
+الاختبار: `python -m unittest discover -s tests -v`
 
-### 1) `select_variable(state, domains)`
-**MRV:** الجلسة ذات أصغر مجال من `state.unassigned`. عند التساوي اختاري الأطول مدة أو الأكثر تعارضاً (Degree).
-
-### 2) `backtrack(problem, state, domains, stats, deadline)`
-اتبعي المخطط في القسم 3.3. القيم المعادة ثلاث:
-| القيمة | المعنى |
-|---|---|
-| `True` | وُجد حل. **لا** تتراجعي، فالإسنادات هي الحل |
-| `False` | الفرع فاشل، جرّبي غيره |
-| `None` | انتهى الوقت، أعيديها للأعلى فوراً |
-
-افحصي الوقت بـ `time.perf_counter() > deadline`. وانتبهي: `if not result` تخلط بين `False` و `None`، فاستخدمي `is False`.
-
-### 3) `solve(problem, time_limit)`
-نفّذي الخطوات بالترتيب، ثم:
-- `True` ← `SolveResult("solved", list(state.assignments.values()), stats)`
-- `False` ← `"infeasible"`
-- `None` ← `"timeout"`
-
-### 4) `measure(problem, time_limit)`
-ابدئي `tracemalloc.start()` و `time.perf_counter()`، ثم استدعي `solve`، ثم املئي `stats.time_ms` و `stats.memory_kb` (ذروة الذاكرة ÷ 1024). ضعي `tracemalloc.stop()` داخل `finally`.
-
-> الخادم يستدعي `measure` وليس `solve`، فلن يظهر أي جدول قبل كتابتها.
-
-### اختبارك
-```
-python -m unittest discover -s tests -v
-```
-
-**في التقرير:** سبب اختيار DFS مع التراجع، وجدول الأداء لكل حالة (الزمن، الذاكرة، العقد، التراجعات).
+**في التقرير:** لماذا DFS مع التراجع، وجدول مقارنة الخوارزميات.
 
 ---
 
@@ -370,63 +242,38 @@ python -m unittest discover -s tests -v
 ### 5.1 من الضغط على الزر إلى الجدول
 ```mermaid
 flowchart TD
-    UI["الواجهة: توليد الجدول"] --> API["server.py: POST /api/solve"]
-    API --> V{"schema.py: المدخلات صحيحة؟"}
+    UI["الواجهة أو main.py"] --> V{"schema.py: المدخلات صحيحة؟"}
     V -- لا --> E["رفض مع رسائل الخطأ"]
-    V -- نعم --> M["Zienab: measure ثم solve"]
-    M --> S["Hamza: build_sessions"]
-    S --> I["Abd: initial_state"]
-    I --> D["Joulie: generate_domain"]
-    D --> Q{"Joulie: مستحيلة مبكراً؟"}
-    Q -- نعم --> X["infeasible"]
-    Q -- لا --> B["Zienab: backtrack"]
-    B --> K["Kheir: is_consistent"]
-    K --> A["Abd: apply / undo"]
-    A --> F["Joulie: forward_check"]
-    F --> B
-    B --> R["SolveResult"]
-    X --> R
-    R --> C["Abd: validate_solution (عند وجود حل)"]
-    C --> DB["storage.py: أرشفة"]
-    E --> DB
-    R --> DB
-    DB --> OUT["عرض الجدول، CSV، PDF"]
+    V -- نعم --> R["runner.solve"]
+    R --> L["load_problem ← Hamza: build_sessions"]
+    L --> Q{"Joulie: quick_infeasibility_check"}
+    Q -- مستحيلة --> X["infeasible"]
+    Q -- ممكنة --> D["Zienab: dfs_recursive"]
+    D --> G["Joulie: get_possible_next_states"]
+    G --> S["Zienab: has_dead_end / select_variable / order_values"]
+    S --> C["Kheir: can_place"]
+    C --> P["Abd: place"]
+    P --> D
+    D --> OUT["SolveResult"]
+    X --> OUT
+    OUT --> W["Zienab: validate_solution، ثم الأرشفة والعرض و PDF"]
 ```
 
-### 5.2 من يستدعي من؟
-| صاحب الدالة | يستخدم عمل | يستخدم عمله |
-|---|---|---|
-| Hamza | `models.py` فقط | Kheir، Joulie، Zienab |
-| Abd | Kheir (في التحقق) | Zienab، الخادم |
-| Kheir | Hamza | Joulie، Zienab، Abd |
-| Joulie | Kheir | Zienab |
-| Zienab | الجميع | الخادم والواجهة |
-
-### 5.3 مثال يتتبع خطوة واحدة
-الحالة «تعارض خفي»: محاضرتان للدفعة نفسها، ولا تتاح أي منهما إلا الاثنين 8:30-10:30.
-1. `build_sessions` يولّد المحاضرتين وجلسات العملي.
-2. مجال كل محاضرة قيمتان (المدرجان في ذلك الوقت)، وهو الأصغر، فيختارها MRV أولاً.
-3. `apply` للمحاضرة الأولى.
-4. `forward_check` يجد مجال المحاضرة الثانية فارغاً، لأن الطلاب مشغولون، فيعيد `None`.
-5. `undo`، ثم تجربة المدرج الثاني، فيفشل أيضاً.
-6. تنتهي القيم، فالنتيجة `infeasible`.
-
-### 5.4 خطة الدمج المقترحة
-| الخطوة | من | كيف نتأكد |
-|---|---|---|
-| 1 | Hamza و Abd (بالتوازي) | `try_hamza.py` و `try_abd.py` |
-| 2 | Kheir | `try_kheir.py` |
-| 3 | Joulie | `try_joulie.py` |
-| 4 | Zienab | اختبارات `unittest` |
-| 5 | الجميع | تشغيل الحالات السبع من لوحة التحكم |
-
-يعمل كل شخص في **ملفه فقط**، فلا تحدث تعارضات عند الدمج. صفحة «مهام الفريق» تعرض ما اكتمل بعد إعادة تشغيل الخادم. «مكتملة» تعني أن سطر `NotImplementedError` حُذف، لا أن الدالة صحيحة.
-
-### 5.5 إذا فشل شيء
-| العرض | الأرجح |
+### 5.2 الاعتماد بين الأقسام
+| صاحب القسم | يحتاج عمل |
 |---|---|
-| «بانتظار TODO» | الدالة المذكورة لم تُكتب بعد |
-| «خطأ برمجي» | اقرأ التتبع في نافذة الطرفية |
-| «مخالفات القيود» | خلل في `constraints.py` أو `sessions.py` |
-| حالة لها حل تظهر «لا يوجد حل» | تقليم زائد، أو `undo` ناقص |
-| «انتهت المهلة» | راجع `forward_check` و `select_variable` |
+| Hamza | لا أحد (`bfs` تحتاج الجميع) |
+| Abd | لا أحد (`dfs` تحتاج الجميع) |
+| Kheir | Hamza |
+| Joulie | Kheir، Abd، Zienab |
+| Zienab | Joulie، Kheir، Abd |
+
+### 5.3 خطة الدمج
+1. Hamza و Abd بالتوازي (ما عدا خوارزميتيهما).
+2. Kheir.
+3. Joulie (`get_candidate_values` أولاً) ثم Zienab.
+4. تشغيل `unittest`، ثم كتابة كل شخص خوارزميته وتجربتها:
+   `python main.py --case easy --algorithm bfs`
+
+### 5.4 ماذا تتوقعون في المقارنة
+في تجربتنا بحل مرجعي: DFS بنوعيه حلّ الحالات الثلاث خلال ثوانٍ، أما BFS و UCS و A* فبلغت مهلة 20 ثانية حتى في الحالة السهلة. **هذا متوقع وليس خطأ** ما دامت كلفة الخطوة 1 وكل الحلول على العمق نفسه. قد تختلف أرقامكم بحسب تنفيذكم وأجهزتكم.

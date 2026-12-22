@@ -12,7 +12,9 @@
 - الانتقال         : اختيار جلسة متبقية ووضعها في (يوم، ساعة بداية، مكان)
                      بشرط ألا تخالف أي قيد صلب.
 - حالة الهدف       : لا توجد جلسات متبقية، والجدول صحيح.
-- الخوارزمية       : DFS with Backtracking.
+- الخوارزمية       : DFS with Backtracking (والمقارنة مع BFS و DFS و UCS و A*).
+
+صنف المسألة نفسه في timetable.py.
 
 هذا الملف مكتمل: يحوي بنى البيانات المشتركة التي يعتمد عليها الفريق.
 """
@@ -84,14 +86,6 @@ class Problem:
     rooms: Dict[str, Room]
     instructors: Dict[str, Instructor]
     courses: Dict[str, Course]
-
-
-@dataclass
-class State:
-    """الحالة أثناء البحث. تعدَّل في مكانها (apply / undo) لتوفير الذاكرة."""
-    sessions: Dict[str, Session]
-    assignments: Dict[str, Placement] = field(default_factory=dict)
-    unassigned: List[str] = field(default_factory=list)
 
 
 @dataclass

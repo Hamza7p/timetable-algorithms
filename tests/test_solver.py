@@ -5,7 +5,8 @@
 import unittest
 
 from app import schema
-from app.core import search, sessions, state
+from app.core import runner
+from app.core.timetable import Timetable
 from app.server import load_cases
 
 
@@ -17,12 +18,11 @@ class TestCases(unittest.TestCase):
                     self.assertTrue(schema.validate(case["data"]))
                     continue
                 problem = schema.load_problem(case["data"])
-                result = search.measure(problem, 20.0)
+                result, _ = runner.solve(problem)
                 self.assertEqual(result.status, case["expected"])
                 if result.status == "solved":
-                    built = sessions.build_sessions(problem)
-                    self.assertEqual(len(result.placements), len(built))
-                    self.assertEqual(state.validate_solution(problem, built, result.placements), [])
+                    self.assertEqual(len(result.placements), len(Timetable.build_sessions(problem)))
+                    self.assertEqual(Timetable.validate_solution(problem, result.placements), [])
 
 
 if __name__ == "__main__":
