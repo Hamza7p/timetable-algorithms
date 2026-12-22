@@ -1,0 +1,86 @@
+{
+ "id": "invalid_input",
+ "expected": "invalid",
+ "title_ar": "مدخلات خاطئة",
+ "title_en": "Invalid input",
+ "desc_ar": "مدة محاضرة 4 ساعات ومدرس غير معرّف؛ يجب رفضها قبل البحث.",
+ "desc_en": "A 4-hour lecture and an undefined instructor; must be rejected before search.",
+ "data": {
+  "rooms": [
+   {
+    "id": "H1",
+    "name_ar": "المدرج الأول",
+    "name_en": "Hall 1",
+    "type": "hall",
+    "available": null
+   },
+   {
+    "id": "L1",
+    "name_ar": "المخبر 1",
+    "name_en": "Lab 1",
+    "type": "lab",
+    "available": null
+   }
+  ],
+  "instructors": [
+   {
+    "id": "rana",
+    "name_ar": "د. رنا",
+    "name_en": "Dr. Rana",
+    "role": "doctor",
+    "available": null,
+    "preferred": null
+   },
+   {
+    "id": "hadi",
+    "name_ar": "م. هادي",
+    "name_en": "Eng. Hadi",
+    "role": "engineer",
+    "available": null,
+    "preferred": null
+   }
+  ],
+  "courses": [
+   {
+    "id": "ml",
+    "name_ar": "تعلم الآلة",
+    "name_en": "Machine Learning",
+    "year": 4,
+    "specializations": [
+     "AI"
+    ],
+    "lecture": {
+     "instructor": "rana",
+     "duration": 4
+    },
+    "lab": {
+     "groups": 1,
+     "duration": 2,
+     "instructors": [
+      "hadi"
+     ]
+    }
+   },
+   {
+    "id": "kr",
+    "name_ar": "تمثيل المعارف",
+    "name_en": "Knowledge Representation",
+    "year": 4,
+    "specializations": [
+     "AI"
+    ],
+    "lecture": {
+     "instructor": "ghost",
+     "duration": 2
+    },
+    "lab": {
+     "groups": 1,
+     "duration": 2,
+     "instructors": [
+      "hadi"
+     ]
+    }
+   }
+  ]
+ }
+}

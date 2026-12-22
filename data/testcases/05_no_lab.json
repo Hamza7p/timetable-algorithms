@@ -1,0 +1,108 @@
+{
+ "id": "no_lab",
+ "expected": "infeasible",
+ "title_ar": "مستحيلة: لا مخبر متاح",
+ "title_en": "Impossible: no lab available",
+ "desc_ar": "المخبر الوحيد مشغول طوال الأسبوع.",
+ "desc_en": "The only lab is busy all week.",
+ "data": {
+  "rooms": [
+   {
+    "id": "H1",
+    "name_ar": "المدرج الأول",
+    "name_en": "Hall 1",
+    "type": "hall",
+    "available": null
+   },
+   {
+    "id": "L1",
+    "name_ar": "المخبر 1",
+    "name_en": "Lab 1",
+    "type": "lab",
+    "available": {
+     "sun": [],
+     "mon": [],
+     "tue": [],
+     "wed": [],
+     "thu": []
+    }
+   }
+  ],
+  "instructors": [
+   {
+    "id": "rana",
+    "name_ar": "د. رنا",
+    "name_en": "Dr. Rana",
+    "role": "doctor",
+    "available": null,
+    "preferred": null
+   },
+   {
+    "id": "samer",
+    "name_ar": "د. سامر",
+    "name_en": "Dr. Samer",
+    "role": "doctor",
+    "available": null,
+    "preferred": null
+   },
+   {
+    "id": "hadi",
+    "name_ar": "م. هادي",
+    "name_en": "Eng. Hadi",
+    "role": "engineer",
+    "available": null,
+    "preferred": null
+   },
+   {
+    "id": "maya",
+    "name_ar": "م. مايا",
+    "name_en": "Eng. Maya",
+    "role": "engineer",
+    "available": null,
+    "preferred": null
+   }
+  ],
+  "courses": [
+   {
+    "id": "ml",
+    "name_ar": "تعلم الآلة",
+    "name_en": "Machine Learning",
+    "year": 4,
+    "specializations": [
+     "AI"
+    ],
+    "lecture": {
+     "instructor": "rana",
+     "duration": 2
+    },
+    "lab": {
+     "groups": 2,
+     "duration": 2,
+     "instructors": [
+      "hadi"
+     ]
+    }
+   },
+   {
+    "id": "kr",
+    "name_ar": "تمثيل المعارف",
+    "name_en": "Knowledge Representation",
+    "year": 4,
+    "specializations": [
+     "AI"
+    ],
+    "lecture": {
+     "instructor": "samer",
+     "duration": 2
+    },
+    "lab": {
+     "groups": 2,
+     "duration": 2,
+     "instructors": [
+      "maya"
+     ]
+    }
+   }
+  ]
+ }
+}

@@ -1,0 +1,96 @@
+{
+ "id": "instructor_overload",
+ "expected": "infeasible",
+ "title_ar": "مستحيلة: عبء يتجاوز التوفر",
+ "title_en": "Impossible: instructor overload",
+ "desc_ar": "المدرس متاح 3 ساعات فقط ولديه محاضرتان (4 ساعات).",
+ "desc_en": "The instructor is free for 3 hours but teaches two lectures (4 hours).",
+ "data": {
+  "rooms": [
+   {
+    "id": "H1",
+    "name_ar": "المدرج الأول",
+    "name_en": "Hall 1",
+    "type": "hall",
+    "available": null
+   },
+   {
+    "id": "L1",
+    "name_ar": "المخبر 1",
+    "name_en": "Lab 1",
+    "type": "lab",
+    "available": null
+   }
+  ],
+  "instructors": [
+   {
+    "id": "rana",
+    "name_ar": "د. رنا",
+    "name_en": "Dr. Rana",
+    "role": "doctor",
+    "available": {
+     "sun": [
+      0,
+      1,
+      2
+     ],
+     "mon": [],
+     "tue": [],
+     "wed": [],
+     "thu": []
+    },
+    "preferred": null
+   },
+   {
+    "id": "hadi",
+    "name_ar": "م. هادي",
+    "name_en": "Eng. Hadi",
+    "role": "engineer",
+    "available": null,
+    "preferred": null
+   }
+  ],
+  "courses": [
+   {
+    "id": "ml",
+    "name_ar": "تعلم الآلة",
+    "name_en": "Machine Learning",
+    "year": 4,
+    "specializations": [
+     "AI"
+    ],
+    "lecture": {
+     "instructor": "rana",
+     "duration": 2
+    },
+    "lab": {
+     "groups": 1,
+     "duration": 2,
+     "instructors": [
+      "hadi"
+     ]
+    }
+   },
+   {
+    "id": "cv",
+    "name_ar": "الرؤية الحاسوبية",
+    "name_en": "Computer Vision",
+    "year": 5,
+    "specializations": [
+     "AI"
+    ],
+    "lecture": {
+     "instructor": "rana",
+     "duration": 2
+    },
+    "lab": {
+     "groups": 1,
+     "duration": 2,
+     "instructors": [
+      "hadi"
+     ]
+    }
+   }
+  ]
+ }
+}

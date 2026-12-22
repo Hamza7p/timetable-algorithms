@@ -1,0 +1,530 @@
+{
+ "id": "hard",
+ "expected": "solved",
+ "title_ar": "صعبة: الجدول الكامل",
+ "title_en": "Hard: full timetable",
+ "desc_ar": "السنتان الرابعة والخامسة للاختصاصات الثلاثة مع مقررات مشتركة.",
+ "desc_en": "Years 4 and 5, all three specializations, with shared courses.",
+ "data": {
+  "rooms": [
+   {
+    "id": "H1",
+    "name_ar": "المدرج الأول",
+    "name_en": "Hall 1",
+    "type": "hall",
+    "available": null
+   },
+   {
+    "id": "H2",
+    "name_ar": "المدرج الثاني",
+    "name_en": "Hall 2",
+    "type": "hall",
+    "available": {
+     "sun": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "mon": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "tue": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "wed": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ],
+     "thu": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+     ]
+    }
+   },
+   {
+    "id": "L1",
+    "name_ar": "المخبر 1",
+    "name_en": "Lab 1",
+    "type": "lab",
+    "available": null
+   },
+   {
+    "id": "L2",
+    "name_ar": "المخبر 2",
+    "name_en": "Lab 2",
+    "type": "lab",
+    "available": {
+     "sun": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+     ],
+     "mon": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+     ],
+     "tue": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+     ],
+     "wed": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ],
+     "thu": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+     ]
+    }
+   },
+   {
+    "id": "L3",
+    "name_ar": "المخبر 3",
+    "name_en": "Lab 3",
+    "type": "lab",
+    "available": null
+   }
+  ],
+  "instructors": [
+   {
+    "id": "basel",
+    "name_ar": "د. باسل",
+    "name_en": "Dr. Basel",
+    "role": "doctor",
+    "available": {
+     "sun": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mon": [],
+     "tue": [
+      2,
+      3,
+      4,
+      5
+     ],
+     "wed": [],
+     "thu": []
+    },
+    "preferred": {
+     "sun": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mon": [],
+     "tue": [
+      2,
+      3
+     ],
+     "wed": [],
+     "thu": []
+    }
+   },
+   {
+    "id": "khaled",
+    "name_ar": "د. خالد",
+    "name_en": "Dr. Khaled",
+    "role": "doctor",
+    "available": {
+     "sun": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mon": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "tue": [],
+     "wed": [],
+     "thu": []
+    },
+    "preferred": null
+   },
+   {
+    "id": "omar",
+    "name_ar": "م. عمر",
+    "name_en": "Eng. Omar",
+    "role": "engineer",
+    "available": {
+     "sun": [],
+     "mon": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "tue": [],
+     "wed": [
+      3,
+      4,
+      5,
+      6,
+      7
+     ],
+     "thu": []
+    },
+    "preferred": {
+     "sun": [],
+     "mon": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "tue": [],
+     "wed": [],
+     "thu": []
+    }
+   },
+   {
+    "id": "nour",
+    "name_ar": "م. نور",
+    "name_en": "Eng. Nour",
+    "role": "engineer",
+    "available": {
+     "sun": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+     ],
+     "mon": [],
+     "tue": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+     ],
+     "wed": [],
+     "thu": []
+    },
+    "preferred": null
+   },
+   {
+    "id": "rana",
+    "name_ar": "د. رنا",
+    "name_en": "Dr. Rana",
+    "role": "doctor",
+    "available": null,
+    "preferred": null
+   },
+   {
+    "id": "samer",
+    "name_ar": "د. سامر",
+    "name_en": "Dr. Samer",
+    "role": "doctor",
+    "available": null,
+    "preferred": null
+   },
+   {
+    "id": "lina",
+    "name_ar": "د. لينا",
+    "name_en": "Dr. Lina",
+    "role": "doctor",
+    "available": null,
+    "preferred": null
+   },
+   {
+    "id": "fadi",
+    "name_ar": "د. فادي",
+    "name_en": "Dr. Fadi",
+    "role": "doctor",
+    "available": null,
+    "preferred": null
+   },
+   {
+    "id": "hadi",
+    "name_ar": "م. هادي",
+    "name_en": "Eng. Hadi",
+    "role": "engineer",
+    "available": null,
+    "preferred": null
+   },
+   {
+    "id": "maya",
+    "name_ar": "م. مايا",
+    "name_en": "Eng. Maya",
+    "role": "engineer",
+    "available": null,
+    "preferred": null
+   },
+   {
+    "id": "ziad",
+    "name_ar": "م. زياد",
+    "name_en": "Eng. Ziad",
+    "role": "engineer",
+    "available": null,
+    "preferred": null
+   }
+  ],
+  "courses": [
+   {
+    "id": "sa",
+    "name_ar": "خوارزميات البحث الذكية",
+    "name_en": "Intelligent Search Algorithms",
+    "year": 4,
+    "specializations": [
+     "AI"
+    ],
+    "lecture": {
+     "instructor": "basel",
+     "duration": 2
+    },
+    "lab": {
+     "groups": 2,
+     "duration": 2,
+     "instructors": [
+      "nour"
+     ]
+    }
+   },
+   {
+    "id": "nlp",
+    "name_ar": "معالجة اللغات الطبيعية",
+    "name_en": "Natural Language Processing",
+    "year": 4,
+    "specializations": [
+     "AI"
+    ],
+    "lecture": {
+     "instructor": "khaled",
+     "duration": 2
+    },
+    "lab": {
+     "groups": 2,
+     "duration": 2,
+     "instructors": [
+      "omar"
+     ]
+    }
+   },
+   {
+    "id": "ml",
+    "name_ar": "تعلم الآلة",
+    "name_en": "Machine Learning",
+    "year": 4,
+    "specializations": [
+     "AI"
+    ],
+    "lecture": {
+     "instructor": "rana",
+     "duration": 2
+    },
+    "lab": {
+     "groups": 2,
+     "duration": 2,
+     "instructors": [
+      "hadi"
+     ]
+    }
+   },
+   {
+    "id": "se4",
+    "name_ar": "هندسة المتطلبات",
+    "name_en": "Requirements Engineering",
+    "year": 4,
+    "specializations": [
+     "SE"
+    ],
+    "lecture": {
+     "instructor": "lina",
+     "duration": 2
+    },
+    "lab": {
+     "groups": 2,
+     "duration": 2,
+     "instructors": [
+      "maya"
+     ]
+    }
+   },
+   {
+    "id": "db",
+    "name_ar": "قواعد المعطيات المتقدمة",
+    "name_en": "Advanced Databases",
+    "year": 4,
+    "specializations": [
+     "SE",
+     "AI"
+    ],
+    "lecture": {
+     "instructor": "fadi",
+     "duration": 2
+    },
+    "lab": {
+     "groups": 3,
+     "duration": 2,
+     "instructors": [
+      "hadi"
+     ]
+    }
+   },
+   {
+    "id": "net4",
+    "name_ar": "بروتوكولات الشبكات",
+    "name_en": "Network Protocols",
+    "year": 4,
+    "specializations": [
+     "NET"
+    ],
+    "lecture": {
+     "instructor": "samer",
+     "duration": 3
+    },
+    "lab": {
+     "groups": 2,
+     "duration": 2,
+     "instructors": [
+      "ziad"
+     ]
+    }
+   },
+   {
+    "id": "cv",
+    "name_ar": "الرؤية الحاسوبية",
+    "name_en": "Computer Vision",
+    "year": 5,
+    "specializations": [
+     "AI"
+    ],
+    "lecture": {
+     "instructor": "rana",
+     "duration": 2
+    },
+    "lab": {
+     "groups": 2,
+     "duration": 3,
+     "instructors": [
+      "hadi"
+     ]
+    }
+   },
+   {
+    "id": "qa",
+    "name_ar": "جودة البرمجيات",
+    "name_en": "Software Quality",
+    "year": 5,
+    "specializations": [
+     "SE"
+    ],
+    "lecture": {
+     "instructor": "lina",
+     "duration": 3
+    },
+    "lab": {
+     "groups": 3,
+     "duration": 2,
+     "instructors": [
+      "maya",
+      "ziad"
+     ]
+    }
+   },
+   {
+    "id": "sec",
+    "name_ar": "أمن الشبكات",
+    "name_en": "Network Security",
+    "year": 5,
+    "specializations": [
+     "NET"
+    ],
+    "lecture": {
+     "instructor": "fadi",
+     "duration": 2
+    },
+    "lab": {
+     "groups": 2,
+     "duration": 3,
+     "instructors": [
+      "ziad"
+     ]
+    }
+   },
+   {
+    "id": "pm",
+    "name_ar": "إدارة المشاريع",
+    "name_en": "Project Management",
+    "year": 5,
+    "specializations": [
+     "AI",
+     "SE",
+     "NET"
+    ],
+    "lecture": {
+     "instructor": "samer",
+     "duration": 2
+    },
+    "lab": {
+     "groups": 0,
+     "duration": 2,
+     "instructors": []
+    }
+   }
+  ]
+ }
+}

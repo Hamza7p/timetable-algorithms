@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الجدول الذكي | Smart Timetable</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    <div><b data-t="app"></b><small data-t="sub"></small></div>
+  </div>
+  <nav id="nav"></nav>
+  <div class="tools">
+    <button id="lang" class="btn ghost"></button>
+    <button id="theme" class="btn ghost"></button>
+  </div>
+</header>
+<div class="context">
+  <label><span data-t="current"></span><input id="pname" maxlength="120"></label>
+  <span id="counts" class="muted"></span>
+  <span class="grow"></span>
+  <button class="btn" id="save" data-t="save"></button>
+  <button class="btn primary" id="solve" data-t="solve"></button>
+</div>
+<main id="view"></main>
+<dialog id="dlg"></dialog>
+<div id="toast" role="status"></div>
+<script src="i18n.js"></script>
+<script src="app.js"></script>
+<script src="pdf.js"></script>
+</body>
+</html>

@@ -1,0 +1,293 @@
+{
+ "id": "medium",
+ "expected": "solved",
+ "title_ar": "متوسطة: توفر المدرسين",
+ "title_en": "Medium: instructor availability",
+ "desc_ar": "أمثلة التوفر الواردة في الوظيفة (باسل، خالد، عمر، نور) مع مخبر مقيد.",
+ "desc_en": "The availability examples from the assignment, plus a restricted lab.",
+ "data": {
+  "rooms": [
+   {
+    "id": "H1",
+    "name_ar": "المدرج الأول",
+    "name_en": "Hall 1",
+    "type": "hall",
+    "available": null
+   },
+   {
+    "id": "L1",
+    "name_ar": "المخبر 1",
+    "name_en": "Lab 1",
+    "type": "lab",
+    "available": null
+   },
+   {
+    "id": "L2",
+    "name_ar": "المخبر 2",
+    "name_en": "Lab 2",
+    "type": "lab",
+    "available": {
+     "sun": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+     ],
+     "mon": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+     ],
+     "tue": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+     ],
+     "wed": [
+      0,
+      1,
+      2,
+      3,
+      4
+     ],
+     "thu": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+     ]
+    }
+   }
+  ],
+  "instructors": [
+   {
+    "id": "basel",
+    "name_ar": "د. باسل",
+    "name_en": "Dr. Basel",
+    "role": "doctor",
+    "available": {
+     "sun": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mon": [],
+     "tue": [
+      2,
+      3,
+      4,
+      5
+     ],
+     "wed": [],
+     "thu": []
+    },
+    "preferred": {
+     "sun": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mon": [],
+     "tue": [
+      2,
+      3
+     ],
+     "wed": [],
+     "thu": []
+    }
+   },
+   {
+    "id": "khaled",
+    "name_ar": "د. خالد",
+    "name_en": "Dr. Khaled",
+    "role": "doctor",
+    "available": {
+     "sun": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "mon": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "tue": [],
+     "wed": [],
+     "thu": []
+    },
+    "preferred": null
+   },
+   {
+    "id": "omar",
+    "name_ar": "م. عمر",
+    "name_en": "Eng. Omar",
+    "role": "engineer",
+    "available": {
+     "sun": [],
+     "mon": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "tue": [],
+     "wed": [
+      3,
+      4,
+      5,
+      6,
+      7
+     ],
+     "thu": []
+    },
+    "preferred": {
+     "sun": [],
+     "mon": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "tue": [],
+     "wed": [],
+     "thu": []
+    }
+   },
+   {
+    "id": "nour",
+    "name_ar": "م. نور",
+    "name_en": "Eng. Nour",
+    "role": "engineer",
+    "available": {
+     "sun": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+     ],
+     "mon": [],
+     "tue": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+     ],
+     "wed": [],
+     "thu": []
+    },
+    "preferred": null
+   },
+   {
+    "id": "rana",
+    "name_ar": "د. رنا",
+    "name_en": "Dr. Rana",
+    "role": "doctor",
+    "available": null,
+    "preferred": null
+   },
+   {
+    "id": "hadi",
+    "name_ar": "م. هادي",
+    "name_en": "Eng. Hadi",
+    "role": "engineer",
+    "available": null,
+    "preferred": null
+   }
+  ],
+  "courses": [
+   {
+    "id": "sa",
+    "name_ar": "خوارزميات البحث الذكية",
+    "name_en": "Intelligent Search Algorithms",
+    "year": 4,
+    "specializations": [
+     "AI"
+    ],
+    "lecture": {
+     "instructor": "basel",
+     "duration": 2
+    },
+    "lab": {
+     "groups": 2,
+     "duration": 2,
+     "instructors": [
+      "nour"
+     ]
+    }
+   },
+   {
+    "id": "nlp",
+    "name_ar": "معالجة اللغات الطبيعية",
+    "name_en": "Natural Language Processing",
+    "year": 4,
+    "specializations": [
+     "AI"
+    ],
+    "lecture": {
+     "instructor": "khaled",
+     "duration": 2
+    },
+    "lab": {
+     "groups": 2,
+     "duration": 2,
+     "instructors": [
+      "omar"
+     ]
+    }
+   },
+   {
+    "id": "ml",
+    "name_ar": "تعلم الآلة",
+    "name_en": "Machine Learning",
+    "year": 4,
+    "specializations": [
+     "AI"
+    ],
+    "lecture": {
+     "instructor": "rana",
+     "duration": 2
+    },
+    "lab": {
+     "groups": 2,
+     "duration": 2,
+     "instructors": [
+      "hadi"
+     ]
+    }
+   }
+  ]
+ }
+}

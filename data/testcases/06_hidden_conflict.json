@@ -1,0 +1,127 @@
+{
+ "id": "hidden_conflict",
+ "expected": "infeasible",
+ "title_ar": "مستحيلة: تعارض خفي",
+ "title_en": "Impossible: hidden conflict",
+ "desc_ar": "كل جلسة ممكنة منفردة، لكن محاضرتي الدفعة نفسها لا تتاحان إلا في الوقت ذاته.",
+ "desc_en": "Each session fits alone, but two lectures of one cohort only fit at the same time.",
+ "data": {
+  "rooms": [
+   {
+    "id": "H1",
+    "name_ar": "المدرج الأول",
+    "name_en": "Hall 1",
+    "type": "hall",
+    "available": null
+   },
+   {
+    "id": "H2",
+    "name_ar": "المدرج الثاني",
+    "name_en": "Hall 2",
+    "type": "hall",
+    "available": null
+   },
+   {
+    "id": "L1",
+    "name_ar": "المخبر 1",
+    "name_en": "Lab 1",
+    "type": "lab",
+    "available": null
+   }
+  ],
+  "instructors": [
+   {
+    "id": "rana",
+    "name_ar": "د. رنا",
+    "name_en": "Dr. Rana",
+    "role": "doctor",
+    "available": {
+     "sun": [],
+     "mon": [
+      0,
+      1
+     ],
+     "tue": [],
+     "wed": [],
+     "thu": []
+    },
+    "preferred": null
+   },
+   {
+    "id": "samer",
+    "name_ar": "د. سامر",
+    "name_en": "Dr. Samer",
+    "role": "doctor",
+    "available": {
+     "sun": [],
+     "mon": [
+      0,
+      1
+     ],
+     "tue": [],
+     "wed": [],
+     "thu": []
+    },
+    "preferred": null
+   },
+   {
+    "id": "hadi",
+    "name_ar": "م. هادي",
+    "name_en": "Eng. Hadi",
+    "role": "engineer",
+    "available": null,
+    "preferred": null
+   },
+   {
+    "id": "maya",
+    "name_ar": "م. مايا",
+    "name_en": "Eng. Maya",
+    "role": "engineer",
+    "available": null,
+    "preferred": null
+   }
+  ],
+  "courses": [
+   {
+    "id": "ml",
+    "name_ar": "تعلم الآلة",
+    "name_en": "Machine Learning",
+    "year": 4,
+    "specializations": [
+     "AI"
+    ],
+    "lecture": {
+     "instructor": "rana",
+     "duration": 2
+    },
+    "lab": {
+     "groups": 2,
+     "duration": 2,
+     "instructors": [
+      "hadi"
+     ]
+    }
+   },
+   {
+    "id": "kr",
+    "name_ar": "تمثيل المعارف",
+    "name_en": "Knowledge Representation",
+    "year": 4,
+    "specializations": [
+     "AI"
+    ],
+    "lecture": {
+     "instructor": "samer",
+     "duration": 2
+    },
+    "lab": {
+     "groups": 2,
+     "duration": 2,
+     "instructors": [
+      "maya"
+     ]
+    }
+   }
+  ]
+ }
+}
