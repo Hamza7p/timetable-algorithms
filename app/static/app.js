@@ -7,7 +7,15 @@ const emptyData=()=>({rooms:[],instructors:[],courses:[]});
 const S={lang:store.get("lang","ar"),theme:store.get("theme",matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"),
   view:"dashboard",tab:"courses",data:store.get("draft",emptyData()),pid:store.get("pid",null),name:store.get("name",""),
   result:null,snapshot:null,cases:[],outcomes:{},filter:{year:"",spec:"",ins:"",room:""}};
-const t=k=>I18N[S.lang][k]??k;
+const t=(k,params={})=>(I18N[S.lang][k]??k).replace(/\{(\w+)\}/g,(_,name)=>String(params[name]??`{${name}}`));
+const validationMessage=error=>{
+  const params={...error.params};
+  if(params.section){
+    params.section=t(params.section);
+    if(S.lang==="en")params.section=params.section.toLowerCase();
+  }
+  return t(error.key,params);
+};
 const nm=o=>o?(S.lang==="ar"?o.name_ar||o.name_en:o.name_en||o.name_ar)||o.id:"—";
 const time=i=>{const m=510+i*60;return `${Math.floor(m/60)}:${String(m%60).padStart(2,"0")}`};
 const range=(s,d)=>`<bdi dir="ltr">${time(s)} – ${time(s+d)}</bdi>`;
@@ -15,7 +23,7 @@ const clone=o=>JSON.parse(JSON.stringify(o));
 
 async function api(path,body){
   const r=await fetch(path,body?{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}:undefined);
-  const j=await r.json(); if(!r.ok) throw new Error(j.error||r.status); return j;
+  const j=await r.json(); if(!r.ok) throw new Error(j.error?t(j.error):r.status); return j;
 }
 let toastTimer;
 function toast(msg){const el=$("#toast");el.textContent=msg;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),2600)}
@@ -25,6 +33,7 @@ function setProblem(data,name,pid=null){S.data={...emptyData(),...clone(data)};S
 function chrome(){
   const h=document.documentElement;h.lang=S.lang;h.dir=S.lang==="ar"?"rtl":"ltr";h.dataset.theme=S.theme;
   document.querySelectorAll("[data-t]").forEach(e=>e.textContent=t(e.dataset.t));
+  document.title=t("app");
   $("#lang").textContent=t("lang");$("#theme").textContent=t(S.theme==="dark"?"light":"dark");
   $("#nav").innerHTML=["dashboard","data","timetable","archive","team"].map(v=>`<button data-act="nav" data-v="${v}" ${S.view===v?'aria-current="page"':""}>${t(v)}</button>`).join("");
   $("#pname").value=S.name;
@@ -49,8 +58,8 @@ async dashboard(){
     const o=S.outcomes[c.id]; let verdict="";
     if(o){const ok=o===c.expected, wait=o==="not_implemented";
       verdict=`<div class="row"><span class="muted">${t("actual")}:</span><span class="badge ${statusClass(o)}">${t(o)}</span>${wait?"":`<span class="badge ${ok?"ok":"bad"}">${t(ok?"pass":"fail")}</span>`}</div>`}
-    return `<div class="case"><article class="card case" style="height:100%"><h3>${esc(S.lang==="ar"?c.title_ar:c.title_en)}</h3>
-    <p class="muted">${esc(S.lang==="ar"?c.desc_ar:c.desc_en)}</p>
+    return `<div class="case"><article class="card case" style="height:100%"><h3>${t(c.title_key)}</h3>
+    <p class="muted">${t(c.description_key)}</p>
     <div class="row"><span class="muted">${t("expected")}:</span><span class="badge ${c.expected==="solved"?"ok":"bad"}">${t(c.expected)}</span></div>${verdict}
     <div class="row"><button class="btn small primary" data-act="runCase" data-i="${i}">${t("run")}</button><button class="btn small" data-act="loadCase" data-i="${i}">${t("load")}</button></div></article></div>`}).join("")}</div>`;
 },
@@ -61,7 +70,7 @@ data(){
   const cols={courses:[[t("name"),c=>`<b>${esc(nm(c))}</b><br><small>${esc(c.id)}</small>`],[t("year"),c=>c.year],
       [t("spec"),c=>c.specializations.map(s=>`<span class="badge ${esc(s)}">${esc(t(s))}</span>`).join(" ")],
       [t("lecturer"),c=>`${who(c.lecture.instructor)} <small>(${esc(c.lecture.duration)} ${t("hours")})</small>`],
-      [t("groups"),c=>c.lab.groups?`${esc(c.lab.groups)} × ${esc(c.lab.duration)} ${t("hours")}<br><small>${c.lab.instructors.map(who).join("، ")}</small>`:"0"]],
+      [t("groups"),c=>c.lab.groups?`${esc(c.lab.groups)} × ${esc(c.lab.duration)} ${t("hours")}<br><small>${c.lab.instructors.map(who).join(t("listSeparator"))}</small>`:"0"]],
     instructors:[[t("name"),x=>`<b>${esc(nm(x))}</b><br><small>${esc(x.id)}</small>`],[t("role"),x=>esc(t(x.role))],[t("availability"),availSummary]],
     rooms:[[t("name"),x=>`<b>${esc(nm(x))}</b><br><small>${esc(x.id)}</small>`],[t("type"),x=>esc(t(x.type))],[t("availability"),availSummary]]}[tab];
   return `<div class="head"><div class="row">${["courses","instructors","rooms"].map(k=>`<button class="btn ${k===tab?"primary":""}" data-act="tab" data-v="${k}">${t(k)} (${D[k].length})</button>`).join("")}</div>
@@ -76,7 +85,7 @@ data(){
 timetable(){
   const r=S.result;
   if(!r) return `<div class="card">${t("noResult")}</div>`;
-  if(r.status==="invalid") return `<div class="notice bad">${t("invalid")}<ul>${r.errors.map(e=>`<li>${esc(e[S.lang])}</li>`).join("")}</ul></div>`;
+  if(r.status==="invalid") return `<div class="notice bad">${t("invalid")}<ul>${r.errors.map(e=>`<li>${esc(validationMessage(e))}</li>`).join("")}</ul></div>`;
   if(r.status==="infeasible") return `<div class="notice bad">${t("infeasible")}</div>${statCards(r)}`;
   if(r.status==="timeout") return `<div class="notice">${t("timeout")}</div>${statCards(r)}`;
   if(r.status==="error") return `<div class="notice bad">${t("error")}: <bdi dir="ltr">${esc(r.message)}</bdi></div>`;
@@ -90,7 +99,7 @@ timetable(){
   const sel=(key,label,opts)=>`<label class="row"><b>${label}</b><select data-filter="${key}"><option value="">${t("all")}</option>${opts.map(([v,l])=>`<option value="${esc(v)}" ${F[key]==v?"selected":""}>${esc(l)}</option>`).join("")}</select></label>`;
   const color=s=>s.specializations.length>1?"c-mix":"c-"+s.specializations[0];
   const card=e=>`<button class="ev ${color(e.s)} ${e.s.kind}" data-act="detail" data-id="${esc(e.session_id)}"><b>${esc(nm(byId("courses",e.s.course_id)))}</b>${t(e.s.kind==="lab"?"lab":"lecture")}${e.s.group?` · ${t("group")} ${e.s.group}`:""}<br>${esc(nm(byId("instructors",e.s.instructor_id)))} · ${esc(nm(byId("rooms",e.room_id)))}<br><small>${range(e.start,e.s.duration)}</small></button>`;
-  /* كل يوم: مسارات متوازية كي تمتد الجلسة على ساعاتها دون تداخل */
+  /* Use parallel lanes so each session spans its full duration without overlap. */
   const body=DAYS.map(d=>{
     const lanes=[];
     rows.filter(e=>e.day===d).forEach(e=>{let l=lanes.find(l=>l.end<=e.start);if(!l){l={end:0,items:[]};lanes.push(l)}l.items.push(e);l.end=e.start+e.s.duration});
@@ -127,7 +136,7 @@ async team(){
   return `<div class="grid">${owners.map(o=>{const mine=tasks.filter(x=>x.owner===o), done=mine.filter(x=>x.done).length;
     return `<div class="card" style="margin:0"><div class="head"><h3><bdi>${esc(o)}</bdi></h3><span class="badge"><bdi dir="ltr">${done} / ${mine.length}</bdi></span></div>
     <div class="bar"><i style="width:${done/mine.length*100}%"></i></div><p class="muted"><bdi dir="ltr">app/core/${esc(mine[0].file)}</bdi></p>
-    ${mine.map(x=>{const [ar,en]=x.title.split("|");return `<div style="border-top:1px solid var(--line);padding-top:8px;margin-top:8px"><div class="row"><span class="badge ${x.done?"ok":"warn"}">${t(x.done?"done":"todo")}</span><code dir="ltr">${esc(x.function)}</code></div><div>${esc((S.lang==="ar"?ar:en||ar).trim())}</div></div>`}).join("")}</div>`}).join("")}</div>`;
+    ${mine.map(x=>`<div style="border-top:1px solid var(--line);padding-top:8px;margin-top:8px"><div class="row"><span class="badge ${x.done?"ok":"warn"}">${t(x.done?"done":"todo")}</span><code dir="ltr">${esc(x.function)}</code></div><div>${t(x.title_key)}</div></div>`).join("")}</div>`}).join("")}</div>`;
 }
 };
 
@@ -224,11 +233,11 @@ async function solve(data,name){
   const snapshot=clone(data), result=await api("/api/solve",{data:snapshot,name});
   return {snapshot,result};
 }
-async function runCase(c){const x=await solve(c.data,c.title_en);S.outcomes[c.id]=x.result.status;return x}
+async function runCase(c){const x=await solve(c.data,caseTitle(c));S.outcomes[c.id]=x.result.status;return x}
 function download(name,text,type){
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 }
-const caseTitle=c=>S.lang==="ar"?c.title_ar:c.title_en;
+const caseTitle=c=>t(c.title_key);
 const replaceOk=()=>!S.data.courses.length||confirm(t("unsaved"));
 const ACT={
   nav:el=>{S.view=el.dataset.v},
@@ -254,7 +263,7 @@ const ACT={
     download("timetable.csv","\ufeff"+lines.map(l=>l.map(q).join(",")).join("\r\n"),"text/csv;charset=utf-8");return false},
   detail:el=>{
     const r=S.result,D=S.snapshot,p=r.placements.find(x=>x.session_id===el.dataset.id),s=r.sessions.find(x=>x.id===p.session_id),find=(k,id)=>D[k].find(x=>x.id===id);
-    const rows=[[t("day"),t(p.day)],[t("time"),range(p.start,s.duration)],[t("kind"),t(s.kind)],[t("group"),s.group?`<bdi dir="ltr">${s.group} / ${s.groups_total}</bdi>`:"—"],[t("year"),s.year],[t("spec"),s.specializations.map(t).join("، ")],[t("teacher"),esc(nm(find("instructors",s.instructor_id)))],[t("place"),esc(nm(find("rooms",p.room_id)))]];
+    const rows=[[t("day"),t(p.day)],[t("time"),range(p.start,s.duration)],[t("kind"),t(s.kind)],[t("group"),s.group?`<bdi dir="ltr">${s.group} / ${s.groups_total}</bdi>`:"—"],[t("year"),s.year],[t("spec"),s.specializations.map(t).join(t("listSeparator"))],[t("teacher"),esc(nm(find("instructors",s.instructor_id)))],[t("place"),esc(nm(find("rooms",p.room_id)))]];
     $("#dlg").innerHTML=`<h3 style="margin-bottom:12px">${esc(nm(find("courses",s.course_id)))}</h3><dl>${rows.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl><div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn" data-close>${t("close")}</button></div>`;
     $("#dlg").showModal();return false},
   openArch:el=>{const x=S.arch[el.dataset.k][el.dataset.i];if(!replaceOk())return;
@@ -275,7 +284,7 @@ document.addEventListener("change",async e=>{
   if(e.target.id==="file"&&e.target.files[0]){
     try{const data=JSON.parse(await e.target.files[0].text());
       const {errors}=await api("/api/validate",{data});
-      if(errors.length)return toast(errors[0][S.lang]);
+      if(errors.length)return toast(validationMessage(errors[0]));
       if(replaceOk()){setProblem(data,e.target.files[0].name.replace(/\.json$/i,""));render()}
     }catch{toast(t("badFile"))}
   }
@@ -293,4 +302,4 @@ $("#solve").onclick=async e=>{
   try{Object.assign(S,await solve(S.data,S.name||"-"));S.view="timetable"}catch(err){toast(err.message)}
   b.disabled=false;render();
 };
-render();
+I18N_READY.then(render).catch(error=>{$("#view").textContent=error.message});

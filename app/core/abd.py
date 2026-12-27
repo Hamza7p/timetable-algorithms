@@ -1,5 +1,5 @@
 """
-الجزء 2: الحالة والانتقال + خوارزمية DFS التكرارية  —  المسؤول: Abd
+Part 2: State transitions and iterative DFS. Owner: Abd.
 """
 from .models import Placement
 
@@ -7,32 +7,32 @@ from .models import Placement
 class StatePart:
 
     def is_final_state(self) -> bool:
-        """اختبار الهدف | Goal test: every session is assigned"""
+        """Return whether every session has been assigned."""
         # // TODO Abd
         raise NotImplementedError("TODO Abd: is_final_state")
 
     def place(self, placement: Placement):
-        """الانتقال إلى حالة جديدة | Return a new child state
+        """Return a new child state.
 
-        لا تعدّل self. انسخ assignments وأضف الإسناد ثم أعد:
-        type(self)(self, self.problem, self.sessions, assignments, action)
-        حيث action نص يصف الخطوة.
+        Do not modify self. Copy assignments, add the placement, and return
+        type(self)(self, self.problem, self.sessions, assignments, action),
+        where action describes the transition.
         """
         # // TODO Abd
         raise NotImplementedError("TODO Abd: place")
 
     def state_key(self):
-        """بصمة الحالة للمقارنة | Hashable identity of the state
+        """Return a hashable identity for this state.
 
-        لا يهم ترتيب الإسناد: frozenset لقيم assignments.
+        Assignment order does not matter; use a frozenset of assignments.
         """
         # // TODO Abd
         raise NotImplementedError("TODO Abd: state_key")
 
     def get_path(self) -> list:
-        """المسار من الجدول الفارغ | States from the start to this one
+        """Return the states from the initial state to this one.
 
-        تتبّع parent حتى None ثم اعكس القائمة.
+        Follow parent links to None, then reverse the collected path.
         """
         # // TODO Abd
         raise NotImplementedError("TODO Abd: get_path")
@@ -43,9 +43,9 @@ class StatePart:
 # ============================================================================
 
 def dfs(start):
-    """البحث بالعمق التكراري | Iterative Depth-First Search
+    """Iterative depth-first search.
 
-    stack = [start] و visited = set(). أعد حالة الهدف أو None.
+    Start with stack = [start] and visited = set(). Return a goal state or None.
     """
     # // TODO Abd
     raise NotImplementedError("TODO Abd: dfs")

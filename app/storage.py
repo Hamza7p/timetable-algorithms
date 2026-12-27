@@ -1,4 +1,4 @@
-"""أرشفة المسائل وعمليات التشغيل في SQLite (مكتمل)."""
+"""Archive problems and solver runs in SQLite."""
 import json
 import sqlite3
 from contextlib import closing

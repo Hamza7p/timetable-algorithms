@@ -1,10 +1,8 @@
 {
  "id": "instructor_overload",
  "expected": "infeasible",
- "title_ar": "مستحيلة: عبء يتجاوز التوفر",
- "title_en": "Impossible: instructor overload",
- "desc_ar": "المدرس متاح 3 ساعات فقط ولديه محاضرتان (4 ساعات).",
- "desc_en": "The instructor is free for 3 hours but teaches two lectures (4 hours).",
+ "title_key": "caseInstructorOverloadTitle",
+ "description_key": "caseInstructorOverloadDescription",
  "data": {
   "rooms": [
    {

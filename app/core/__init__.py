@@ -1,1 +1,1 @@
-"""نواة المسألة: النمذجة والقيود وخوارزمية البحث."""
+"""Problem model, constraints, and search algorithms."""

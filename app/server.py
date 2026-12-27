@@ -1,4 +1,4 @@
-"""خادم محلي بمكتبات Python القياسية (مكتمل)."""
+"""Local server implemented with the Python standard library."""
 import hashlib
 import json
 import traceback
@@ -28,7 +28,7 @@ def load_cases():
 
 
 def find_sample(data):
-    """جدول توضيحي جاهز، فقط إذا طابقت المدخلات إحدى حالات الاختبار دون تعديل."""
+    """Return a prepared sample only when the input matches a test case exactly."""
     path = SAMPLES / f"{data_hash(data)[:16]}.json"
     return json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
 
@@ -47,7 +47,7 @@ def run_solver(data):
         return out
     except NotImplementedError as e:
         return {"status": "not_implemented", "task": str(e), "sample": find_sample(data)}
-    except Exception as e:  # خطأ في كود الطالب: نعرضه في الواجهة
+    except Exception as e:  # Show student-code errors in the interface.
         traceback.print_exc()
         return {"status": "error", "message": f"{type(e).__name__}: {e}"}
 
@@ -71,13 +71,13 @@ class Handler(SimpleHTTPRequestHandler):
         self.wfile.write(body)
 
     def _local(self):
-        # يمنع المواقع الخارجية من الوصول إلى الخادم المحلي (DNS rebinding)
+        # Block external sites from accessing the local server (DNS rebinding).
         host = (self.headers.get("Host") or "").rsplit(":", 1)[0]
         return host in ("127.0.0.1", "localhost")
 
     def do_GET(self):
         if not self._local():
-            return self._json({"error": "forbidden"}, 403)
+            return self._json({"error": "api_forbidden"}, 403)
         routes = {
             "/api/cases": load_cases,
             "/api/problems": lambda: storage.list_items("problems"),
@@ -90,10 +90,10 @@ class Handler(SimpleHTTPRequestHandler):
 
     def do_POST(self):
         if not self._local() or not (self.headers.get("Content-Type") or "").startswith("application/json"):
-            return self._json({"error": "forbidden"}, 403)
+            return self._json({"error": "api_forbidden"}, 403)
         length = int(self.headers.get("Content-Length") or 0)
         if not 0 < length <= MAX_BODY:
-            return self._json({"error": "bad size"}, 413)
+            return self._json({"error": "api_bad_size"}, 413)
         try:
             body = json.loads(self.rfile.read(length))
             if self.path == "/api/validate":
@@ -105,16 +105,16 @@ class Handler(SimpleHTTPRequestHandler):
             if self.path == "/api/problems":
                 name = str(body.get("name") or "").strip()[:120]
                 if not name:
-                    return self._json({"error": "name required"}, 400)
+                    return self._json({"error": "api_name_required"}, 400)
                 return self._json({"id": storage.save_problem(name, body["data"], body.get("id"))})
             if self.path == "/api/delete":
                 if body.get("table") not in ("problems", "runs"):
-                    return self._json({"error": "bad table"}, 400)
+                    return self._json({"error": "api_bad_table"}, 400)
                 storage.delete(body["table"], int(body["id"]))
                 return self._json({"ok": True})
-            return self._json({"error": "not found"}, 404)
-        except (KeyError, ValueError, TypeError) as e:
-            return self._json({"error": f"bad request: {e}"}, 400)
+            return self._json({"error": "api_not_found"}, 404)
+        except (KeyError, ValueError, TypeError):
+            return self._json({"error": "api_bad_request"}, 400)
 
 
 def serve(port=8000):

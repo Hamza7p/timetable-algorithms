@@ -1,10 +1,8 @@
 {
  "id": "no_lab",
  "expected": "infeasible",
- "title_ar": "مستحيلة: لا مخبر متاح",
- "title_en": "Impossible: no lab available",
- "desc_ar": "المخبر الوحيد مشغول طوال الأسبوع.",
- "desc_en": "The only lab is busy all week.",
+ "title_key": "caseNoLabTitle",
+ "description_key": "caseNoLabDescription",
  "data": {
   "rooms": [
    {

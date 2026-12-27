@@ -1,14 +1,15 @@
 """
-صنف المسألة Timetable (مكتمل — لا يعدَّل)
-=========================================
-كل كائن من Timetable حالة واحدة في فضاء البحث (جدول جزئي)، ويعرف أباه
-والإجراء الذي أنتجه. يتكوّن من خمسة أجزاء، كل جزء في ملف صاحبه:
+The Timetable problem class (complete; do not modify).
+======================================================
+Each Timetable object is a search state (a partial schedule) and keeps its
+parent and the action that produced it. It combines five parts, each in its
+owner's file:
 
-    ModelingPart      hamza.py    الجلسات والزمن
-    StatePart         abd.py      الانتقال والهدف والمسار
-    ConstraintsPart   kheir.py    القيود الصلبة
-    SuccessorsPart    joulie.py   القيم الممكنة والحالات التالية
-    BacktrackingPart  zienab.py   ترتيب البحث والتحقق
+    ModelingPart      hamza.py    sessions and time
+    StatePart         abd.py      transitions, goal, and path
+    ConstraintsPart   kheir.py    hard constraints
+    SuccessorsPart    joulie.py   candidate values and successor states
+    BacktrackingPart  zienab.py   search ordering and validation
 """
 import time
 
@@ -25,10 +26,10 @@ class SearchTimeout(Exception):
 
 
 class Meter:
-    """عدّاد مشترك بين كل حالات عملية بحث واحدة."""
+    """Counter shared by all states in one search."""
 
     def __init__(self, time_limit=None):
-        self.nodes = 0          # الحالات المولدة
+        self.nodes = 0          # Generated states.
         self.backtracks = 0
         self.deadline = time.perf_counter() + time_limit if time_limit else None
 
@@ -43,8 +44,8 @@ class Timetable(ModelingPart, StatePart, ConstraintsPart, SuccessorsPart, Backtr
     def __init__(self, parent, problem, sessions, assignments, action="Start", meter=None):
         self.parent = parent
         self.problem = problem
-        self.sessions = sessions                  # {id: Session} مشترك بين الحالات
-        self.assignments = dict(assignments)      # {id: Placement} نسخة خاصة بالحالة
+        self.sessions = sessions                  # Shared {id: Session} mapping.
+        self.assignments = dict(assignments)      # State-specific {id: Placement} mapping.
         self.action = action
         self.cost = 1
         self.meter = parent.meter if parent else (meter or Meter())
@@ -53,7 +54,7 @@ class Timetable(ModelingPart, StatePart, ConstraintsPart, SuccessorsPart, Backtr
 
     @classmethod
     def load_problem(cls, problem, time_limit=None):
-        """الحالة الابتدائية: جدول فارغ."""
+        """Create the initial state with an empty timetable."""
         sessions = {s.id: s for s in cls.build_sessions(problem)}
         return cls(None, problem, sessions, {}, meter=Meter(time_limit))
 

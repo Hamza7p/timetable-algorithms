@@ -1,10 +1,8 @@
 {
  "id": "hidden_conflict",
  "expected": "infeasible",
- "title_ar": "مستحيلة: تعارض خفي",
- "title_en": "Impossible: hidden conflict",
- "desc_ar": "كل جلسة ممكنة منفردة، لكن محاضرتي الدفعة نفسها لا تتاحان إلا في الوقت ذاته.",
- "desc_en": "Each session fits alone, but two lectures of one cohort only fit at the same time.",
+ "title_key": "caseHiddenConflictTitle",
+ "description_key": "caseHiddenConflictDescription",
  "data": {
   "rooms": [
    {

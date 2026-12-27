@@ -1,4 +1,4 @@
-"""تشغيل أي خوارزمية مع قياس الأداء (مكتمل). تستخدمه الواجهة و main.py."""
+"""Run a search algorithm and measure its performance."""
 import time
 import tracemalloc
 
@@ -20,7 +20,7 @@ ALGORITHMS = {
 
 
 def solve(problem, algorithm="recursive", time_limit=20.0):
-    """يعيد (SolveResult, حالة الهدف أو None)."""
+    """Return the solve result and the goal state, if one was found."""
     goal, status = None, "infeasible"
     tracemalloc.start()
     began = time.perf_counter()

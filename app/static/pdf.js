@@ -1,12 +1,12 @@
 "use strict";
-/* تصدير الجدول إلى PDF بنمط برنامج الكلية — دون مكتبات خارجية.
-   كل صفحة تُرسم على canvas (فيتولى المتصفح تشكيل الحروف العربية) ثم تُضمَّن في ملف PDF. */
+/* Export the timetable as a PDF without external libraries.
+   Each page is rendered to canvas before being embedded in the PDF. */
 const PDF = (() => {
   const W = 1684, M = 36, DAY_W = 104, TITLE_H = 58, HEAD_H = 46, LEGEND_H = 46, SCALE = 2;
   const TABLE_W = W - 2 * M, COL_W = (TABLE_W - DAY_W) / SLOTS;
   const INK = "#1b2236", LINE = "#2b3146", MUTED = "#5d6780";
   const HEAD_BG = "#dce4f7", DAY_BG = "#eef2fb", LECTURE_BG = "#ffffff";
-  const LAB_BG = ["#f8e3e4", "#eebfc2", "#fbeedd", "#e6e1f6"];   // لون لكل مقرر
+  const LAB_BG = ["#f8e3e4", "#eebfc2", "#fbeedd", "#e6e1f6"];   // One color per course.
   const ACCENT = "#1f3a93";
 
   const font = (ctx, size, weight = 400) => { ctx.font = `${weight} ${size}px Almarai, sans-serif`; };
@@ -23,7 +23,7 @@ const PDF = (() => {
     return out;
   }
 
-  /* أسطر الخلية: {text, size, weight, color} */
+  /* Cell lines use {text, size, weight, color}. */
   function cellLines(ctx, block, data) {
     const find = (k, id) => nm(data[k].find(x => x.id === id));
     const first = block.items[0], s = first.s, course = find("courses", s.course_id);
@@ -44,7 +44,7 @@ const PDF = (() => {
   }
   const textHeight = lines => lines.reduce((h, l) => h + l.size * 1.55, 0);
 
-  /* توزيع كتل اليوم على مسارات، ثم تمديد كل كتلة داخل المسارات الفارغة */
+  /* Assign each day's blocks to lanes, then expand blocks across free lanes. */
   function layoutDay(ctx, entries, data, courseColor) {
     const merged = new Map();
     for (const e of entries) {
@@ -83,7 +83,7 @@ const PDF = (() => {
     const canvas = document.createElement("canvas"), ctx = canvas.getContext("2d");
     const courseColor = new Map([...new Set(entries.map(e => e.s.course_id))].sort().map((id, i) => [id, i]));
     const days = DAYS.map(d => ({ d, ...layoutDay(ctx, entries.filter(e => e.day === d), data, courseColor) }));
-    // تمديد الصفوف لتملأ الصفحة عندما يكون الجدول قصيراً
+    // Stretch rows to fill the page when the timetable is short.
     const natural = days.reduce((h, d) => h + d.height, 0);
     const room = Math.round(W / Math.SQRT2) - M * 2 - TITLE_H - HEAD_H - LEGEND_H;
     const stretch = Math.max(1, room / natural);
@@ -95,7 +95,7 @@ const PDF = (() => {
     ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, W, H);
     ctx.direction = rtl ? "rtl" : "ltr"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
 
-    // x منطقي يبدأ من جهة عمود اليوم (اليمين في العربية)
+    // Logical x starts from the day-column side (the right in RTL).
     const box = (x, y, w, h, fill, lineWidth = 1.2) => {
       const left = rtl ? W - M - x - w : M + x;
       ctx.fillStyle = fill; ctx.fillRect(left, y, w, h);
@@ -114,7 +114,7 @@ const PDF = (() => {
     write(t("day"), box(0, y, DAY_W, HEAD_H, HEAD_BG), y + HEAD_H / 2, 17, 800);
     for (let i = 0; i < SLOTS; i++) {
       const cx = box(DAY_W + i * COL_W, y, COL_W, HEAD_H, HEAD_BG);
-      ctx.direction = "ltr";   // في العربية تُقرأ بداية الفترة من اليمين
+      ctx.direction = "ltr";   // In RTL, the start of the interval is on the right.
       write(rtl ? `${hour(i + 1)} - ${hour(i)}` : `${hour(i)} - ${hour(i + 1)}`, cx, y + HEAD_H / 2, 15.5, 700);
       ctx.direction = rtl ? "rtl" : "ltr";
     }
@@ -141,7 +141,7 @@ const PDF = (() => {
     return canvas;
   }
 
-  /* ملف PDF بسيط: صفحة A4 أفقية لكل صورة JPEG */
+  /* Build a minimal PDF with one landscape A4 page per JPEG image. */
   function build(canvases) {
     const enc = new TextEncoder(), chunks = [], offsets = [];
     let size = 0;
@@ -172,7 +172,7 @@ const PDF = (() => {
   }
 
   async function create(cohorts, result, data, opts) {
-    await Promise.all([400, 700, 800].map(w => document.fonts.load(`${w} 16px Almarai`, "جدول Ab")));
+    await Promise.all([400, 700, 800].map(w => document.fonts.load(`${w} 16px Almarai`, t("app"))));
     const sessions = Object.fromEntries(result.sessions.map(s => [s.id, s]));
     const all = result.placements.map(p => ({ ...p, s: sessions[p.session_id] }));
     return build(cohorts.map(c =>

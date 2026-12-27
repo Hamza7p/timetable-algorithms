@@ -1,10 +1,8 @@
 {
  "id": "hard",
  "expected": "solved",
- "title_ar": "صعبة: الجدول الكامل",
- "title_en": "Hard: full timetable",
- "desc_ar": "السنتان الرابعة والخامسة للاختصاصات الثلاثة مع مقررات مشتركة.",
- "desc_en": "Years 4 and 5, all three specializations, with shared courses.",
+ "title_key": "caseHardTitle",
+ "description_key": "caseHardDescription",
  "data": {
   "rooms": [
    {

@@ -1,10 +1,8 @@
 {
  "id": "medium",
  "expected": "solved",
- "title_ar": "متوسطة: توفر المدرسين",
- "title_en": "Medium: instructor availability",
- "desc_ar": "أمثلة التوفر الواردة في الوظيفة (باسل، خالد، عمر، نور) مع مخبر مقيد.",
- "desc_en": "The availability examples from the assignment, plus a restricted lab.",
+ "title_key": "caseMediumTitle",
+ "description_key": "caseMediumDescription",
  "data": {
   "rooms": [
    {

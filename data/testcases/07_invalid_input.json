@@ -1,10 +1,8 @@
 {
  "id": "invalid_input",
  "expected": "invalid",
- "title_ar": "مدخلات خاطئة",
- "title_en": "Invalid input",
- "desc_ar": "مدة محاضرة 4 ساعات ومدرس غير معرّف؛ يجب رفضها قبل البحث.",
- "desc_en": "A 4-hour lecture and an undefined instructor; must be rejected before search.",
+ "title_key": "caseInvalidInputTitle",
+ "description_key": "caseInvalidInputDescription",
  "data": {
   "rooms": [
    {

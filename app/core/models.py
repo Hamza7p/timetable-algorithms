@@ -1,40 +1,27 @@
-"""
-توصيف المسألة (Problem Description)
-===================================
-المطلوب: بناء جدول دوام أسبوعي لطلاب السنتين الرابعة والخامسة
-(الذكاء الصنعي AI، هندسة البرمجيات SE، هندسة الشبكات NET)
-بدءاً من جدول فارغ، مع تحقيق جميع القيود الصلبة.
+"""Shared data structures for the weekly timetable search problem.
 
-صياغة المسألة كبحث في فضاء الحالات
-----------------------------------
-- الحالة الابتدائية : جدول فارغ، وكل الجلسات غير مجدولة.
-- الحالة           : جدول جزئي (الجلسات المجدولة + الجلسات المتبقية).
-- الانتقال         : اختيار جلسة متبقية ووضعها في (يوم، ساعة بداية، مكان)
-                     بشرط ألا تخالف أي قيد صلب.
-- حالة الهدف       : لا توجد جلسات متبقية، والجدول صحيح.
-- الخوارزمية       : DFS with Backtracking (والمقارنة مع BFS و DFS و UCS و A*).
-
-صنف المسألة نفسه في timetable.py.
-
-هذا الملف مكتمل: يحوي بنى البيانات المشتركة التي يعتمد عليها الفريق.
+The initial state is an empty timetable. Each transition places one remaining
+session in a day, start time, and room while satisfying all hard constraints.
+The goal state has no unassigned sessions. The search algorithms are implemented
+in the team modules and composed by timetable.py.
 """
 from dataclasses import dataclass, field
 from typing import Dict, List, Optional, Set, Tuple
 
 DAYS: Tuple[str, ...] = ("sun", "mon", "tue", "wed", "thu")
-SLOTS_PER_DAY = 9          # من 8:30 حتى 17:30، كل فترة ساعة (0..8)
+SLOTS_PER_DAY = 9          # From 8:30 to 17:30 in one-hour slots (0..8).
 DAY_START_MINUTES = 8 * 60 + 30
 SPECIALIZATIONS = ("AI", "SE", "NET")
 YEARS = (4, 5)
 
-# التوفر: {"sun": {0, 1, 2}, ...}  أما None فتعني متاح دائماً
+# Availability maps each day to a set of slot indices; None means always available.
 Availability = Optional[Dict[str, Set[int]]]
 
 
 @dataclass(frozen=True)
 class Room:
     id: str
-    type: str                      # "hall" مدرج | "lab" مخبر
+    type: str                      # "hall" or "lab".
     available: Availability = None
 
 
@@ -42,8 +29,8 @@ class Room:
 class Instructor:
     id: str
     role: str                      # "doctor" | "engineer"
-    available: Availability = None # توفر إلزامي (قيد صلب)
-    preferred: Availability = None # تفضيل (قيد مرن، لمرحلة لاحقة)
+    available: Availability = None # Required availability (a hard constraint).
+    preferred: Availability = None # Preferred availability (a future soft constraint).
 
 
 @dataclass(frozen=True)
@@ -52,29 +39,29 @@ class Course:
     year: int
     specializations: Tuple[str, ...]
     lecture_instructor: str
-    lecture_duration: int          # 2 أو 3
-    lab_groups: int                # عدد الفئات العملية
-    lab_duration: int              # 2 أو 3
+    lecture_duration: int          # 2 or 3 hours.
+    lab_groups: int                # Number of lab groups.
+    lab_duration: int              # 2 or 3 hours.
     lab_instructors: Tuple[str, ...]
 
 
 @dataclass(frozen=True)
 class Session:
-    """وحدة الجدولة: محاضرة نظرية أو جلسة عملية لفئة واحدة."""
-    id: str                        # مثال: "ml:L" أو "ml:P2"
+    """A lecture or a lab session for one group."""
+    id: str                        # For example, "ml:L" or "ml:P2".
     course_id: str
     kind: str                      # "lecture" | "lab"
     year: int
     specializations: Tuple[str, ...]
     instructor_id: str
     duration: int
-    group: Optional[int] = None    # رقم الفئة (يبدأ من 1) للعملي فقط
+    group: Optional[int] = None    # Lab group number, starting at 1.
     groups_total: int = 0
 
 
 @dataclass(frozen=True)
 class Placement:
-    """إسناد جلسة إلى يوم وساعة بداية ومكان."""
+    """Assignment of a session to a day, start time, and room."""
     session_id: str
     day: str
     start: int
@@ -90,7 +77,7 @@ class Problem:
 
 @dataclass
 class SearchStats:
-    nodes: int = 0                 # عدد الحالات المولدة
+    nodes: int = 0                 # Number of generated states.
     backtracks: int = 0
     time_ms: float = 0.0
     memory_kb: float = 0.0

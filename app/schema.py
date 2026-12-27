@@ -1,15 +1,28 @@
-"""التحقق من مدخلات المسألة وتحويلها إلى كائنات (مكتمل)."""
+"""Validate problem input and convert it to model objects."""
+import json
 import re
+from pathlib import Path
 
 from .core.models import (DAYS, SLOTS_PER_DAY, SPECIALIZATIONS, YEARS,
                           Course, Instructor, Problem, Room)
 
 ID_RE = re.compile(r"^[A-Za-z0-9_-]{1,30}$")
+LOCALIZATION = json.loads(
+    (Path(__file__).resolve().parent / "static" / "localization.json").read_text(encoding="utf-8"))
+
+
+def _validation_message(error, language):
+    params = dict(error["params"])
+    if params.get("section"):
+        params["section"] = LOCALIZATION[language][params["section"]]
+        if language == "en":
+            params["section"] = params["section"].lower()
+    return LOCALIZATION[language][error["key"]].format(**params)
 
 
 class ValidationError(Exception):
     def __init__(self, errors):
-        super().__init__("; ".join(e["en"] for e in errors))
+        super().__init__("; ".join(_validation_message(error, "en") for error in errors))
         self.errors = errors
 
 
@@ -20,28 +33,28 @@ def _availability(value):
 
 
 def validate(data):
-    """يعيد قائمة أخطاء ثنائية اللغة (فارغة = المدخلات صحيحة)."""
+    """Return keyed validation errors, or an empty list when the input is valid."""
     errors = []
 
-    def err(ar, en):
-        errors.append({"ar": ar, "en": en})
+    def err(key, **params):
+        errors.append({"key": key, "params": params})
 
     if not isinstance(data, dict):
-        return [{"ar": "البيانات ليست كائناً", "en": "Data is not an object"}]
+        return [{"key": "validation_data_object", "params": {}}]
 
     ids = {}
-    for key, ar in (("rooms", "الأماكن"), ("instructors", "المدرسين"), ("courses", "المقررات")):
+    for key in ("rooms", "instructors", "courses"):
         items = data.get(key)
         ids[key] = {}
         if not isinstance(items, list) or not items:
-            err(f"قائمة {ar} فارغة", f"The {key} list is empty")
+            err("validation_list_empty", section=key)
             continue
         for item in items:
             i = item.get("id") if isinstance(item, dict) else None
             if not isinstance(i, str) or not ID_RE.match(i):
-                err(f"معرّف غير صالح في {ar}: {i}", f"Invalid id in {key}: {i}")
+                err("validation_invalid_id", section=key, id=i)
             elif i in ids[key]:
-                err(f"معرّف مكرر في {ar}: {i}", f"Duplicate id in {key}: {i}")
+                err("validation_duplicate_id", section=key, id=i)
             else:
                 ids[key][i] = item
 
@@ -56,41 +69,41 @@ def validate(data):
                     and all(type(x) is int and 0 <= x < SLOTS_PER_DAY for x in s)
                     for d, s in av.items())
                 if not ok:
-                    err(f"توفر غير صالح: {i}", f"Invalid availability: {i}")
+                    err("validation_invalid_availability", id=i)
 
     for i, r in ids["rooms"].items():
         if r.get("type") not in ("hall", "lab"):
-            err(f"نوع المكان {i} يجب أن يكون مدرجاً أو مخبراً", f"Room {i} type must be hall or lab")
+            err("validation_invalid_room_type", id=i)
     for i, t in ids["instructors"].items():
         if t.get("role") not in ("doctor", "engineer"):
-            err(f"صفة المدرس {i} غير صالحة", f"Instructor {i} has an invalid role")
+            err("validation_invalid_instructor_role", id=i)
 
     def check_instructor(cid, who):
         if not isinstance(who, str) or who not in ids["instructors"]:
-            err(f"المقرر {cid}: مدرس غير معروف ({who})", f"Course {cid}: unknown instructor ({who})")
+            err("validation_unknown_instructor", course=cid, instructor=who)
 
     for cid, c in ids["courses"].items():
         if c.get("year") not in YEARS:
-            err(f"المقرر {cid}: السنة يجب أن تكون 4 أو 5", f"Course {cid}: year must be 4 or 5")
+            err("validation_invalid_course_year", course=cid)
         specs = c.get("specializations")
         if not isinstance(specs, list) or not specs or any(s not in SPECIALIZATIONS for s in specs):
-            err(f"المقرر {cid}: اختصاص غير صالح", f"Course {cid}: invalid specialization")
+            err("validation_invalid_specialization", course=cid)
         lec, lab = c.get("lecture"), c.get("lab")
         if not isinstance(lec, dict) or not isinstance(lab, dict):
-            err(f"المقرر {cid}: بيانات النظري أو العملي ناقصة", f"Course {cid}: lecture/lab data missing")
+            err("validation_missing_session_data", course=cid)
             continue
         if lec.get("duration") not in (2, 3):
-            err(f"المقرر {cid}: مدة المحاضرة ساعتان أو ثلاث", f"Course {cid}: lecture must be 2 or 3 hours")
+            err("validation_invalid_lecture_duration", course=cid)
         check_instructor(cid, lec.get("instructor"))
         groups = lab.get("groups")
         if type(groups) is not int or not 0 <= groups <= 10:
-            err(f"المقرر {cid}: عدد الفئات بين 0 و10", f"Course {cid}: groups must be 0-10")
+            err("validation_invalid_lab_groups", course=cid)
         elif groups:
             if lab.get("duration") not in (2, 3):
-                err(f"المقرر {cid}: مدة العملي ساعتان أو ثلاث", f"Course {cid}: lab must be 2 or 3 hours")
+                err("validation_invalid_lab_duration", course=cid)
             names = lab.get("instructors")
             if not isinstance(names, list) or not names:
-                err(f"المقرر {cid}: حدد مهندس العملي", f"Course {cid}: choose a lab engineer")
+                err("validation_missing_lab_engineer", course=cid)
             else:
                 for who in names:
                     check_instructor(cid, who)

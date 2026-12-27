@@ -1,1 +1,78 @@
-{"sessions": [{"id": "ml:L", "course_id": "ml", "kind": "lecture", "year": 4, "specializations": ["AI"], "instructor_id": "rana", "duration": 2, "group": null, "groups_total": 0}, {"id": "ml:P1", "course_id": "ml", "kind": "lab", "year": 4, "specializations": ["AI"], "instructor_id": "hadi", "duration": 2, "group": 1, "groups_total": 2}, {"id": "ml:P2", "course_id": "ml", "kind": "lab", "year": 4, "specializations": ["AI"], "instructor_id": "hadi", "duration": 2, "group": 2, "groups_total": 2}, {"id": "kr:L", "course_id": "kr", "kind": "lecture", "year": 4, "specializations": ["AI"], "instructor_id": "samer", "duration": 2, "group": null, "groups_total": 0}, {"id": "kr:P1", "course_id": "kr", "kind": "lab", "year": 4, "specializations": ["AI"], "instructor_id": "maya", "duration": 2, "group": 1, "groups_total": 2}, {"id": "kr:P2", "course_id": "kr", "kind": "lab", "year": 4, "specializations": ["AI"], "instructor_id": "maya", "duration": 2, "group": 2, "groups_total": 2}], "placements": [{"session_id": "ml:L", "day": "sun", "start": 0, "room_id": "H1"}, {"session_id": "ml:P1", "day": "mon", "start": 0, "room_id": "L1"}, {"session_id": "ml:P2", "day": "tue", "start": 0, "room_id": "L1"}, {"session_id": "kr:L", "day": "wed", "start": 0, "room_id": "H1"}, {"session_id": "kr:P1", "day": "thu", "start": 0, "room_id": "L1"}, {"session_id": "kr:P2", "day": "sun", "start": 2, "room_id": "L1"}]}
+{
+  "sessions": [
+    {
+      "id": "ml:L",
+      "course_id": "ml",
+      "kind": "lecture",
+      "year": 4,
+      "specializations": ["AI"],
+      "instructor_id": "rana",
+      "duration": 2,
+      "group": null,
+      "groups_total": 0
+    },
+    {
+      "id": "ml:P1",
+      "course_id": "ml",
+      "kind": "lab",
+      "year": 4,
+      "specializations": ["AI"],
+      "instructor_id": "hadi",
+      "duration": 2,
+      "group": 1,
+      "groups_total": 2
+    },
+    {
+      "id": "ml:P2",
+      "course_id": "ml",
+      "kind": "lab",
+      "year": 4,
+      "specializations": ["AI"],
+      "instructor_id": "hadi",
+      "duration": 2,
+      "group": 2,
+      "groups_total": 2
+    },
+    {
+      "id": "kr:L",
+      "course_id": "kr",
+      "kind": "lecture",
+      "year": 4,
+      "specializations": ["AI"],
+      "instructor_id": "samer",
+      "duration": 2,
+      "group": null,
+      "groups_total": 0
+    },
+    {
+      "id": "kr:P1",
+      "course_id": "kr",
+      "kind": "lab",
+      "year": 4,
+      "specializations": ["AI"],
+      "instructor_id": "maya",
+      "duration": 2,
+      "group": 1,
+      "groups_total": 2
+    },
+    {
+      "id": "kr:P2",
+      "course_id": "kr",
+      "kind": "lab",
+      "year": 4,
+      "specializations": ["AI"],
+      "instructor_id": "maya",
+      "duration": 2,
+      "group": 2,
+      "groups_total": 2
+    }
+  ],
+  "placements": [
+    { "session_id": "ml:L", "day": "sun", "start": 0, "room_id": "H1" },
+    { "session_id": "ml:P1", "day": "mon", "start": 0, "room_id": "L1" },
+    { "session_id": "ml:P2", "day": "tue", "start": 0, "room_id": "L1" },
+    { "session_id": "kr:L", "day": "wed", "start": 0, "room_id": "H1" },
+    { "session_id": "kr:P1", "day": "thu", "start": 0, "room_id": "L1" },
+    { "session_id": "kr:P2", "day": "sun", "start": 2, "room_id": "L1" }
+  ]
+}

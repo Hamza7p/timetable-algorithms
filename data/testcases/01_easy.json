@@ -1,10 +1,8 @@
 {
  "id": "easy",
  "expected": "solved",
- "title_ar": "سهلة: اختصاص واحد",
- "title_en": "Easy: one specialization",
- "desc_ar": "مقرران للذكاء الصنعي (السنة الرابعة) دون قيود توفر.",
- "desc_en": "Two AI year-4 courses with no availability limits.",
+ "title_key": "caseEasyTitle",
+ "description_key": "caseEasyDescription",
  "data": {
   "rooms": [
    {

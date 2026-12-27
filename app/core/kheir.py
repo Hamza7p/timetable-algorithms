@@ -1,9 +1,9 @@
 """
-الجزء 3: القيود الصلبة + خوارزمية UCS  —  المسؤول: Kheir
+Part 3: Hard constraints and UCS. Owner: Kheir.
 
-كل دالة قيد تعيد True إذا كان الإسناد الجديد مقبولاً.
+Each constraint method returns True when the new placement is acceptable.
 """
-import heapq  # ستحتاجها في ucs
+import heapq  # Required by ucs.
 from itertools import count
 
 from .models import Placement
@@ -12,35 +12,36 @@ from .models import Placement
 class ConstraintsPart:
 
     def no_student_conflict(self, p: Placement) -> bool:
-        """قيد 1: لا تعارض للطلاب | No student conflict
+        """Constraint 1: prevent student conflicts.
 
-        استخدم self.times_overlap و self.students_overlap.
+        Use self.times_overlap and self.students_overlap.
         """
         # // TODO Kheir
         raise NotImplementedError("TODO Kheir: no_student_conflict")
 
     def no_resource_conflict(self, p: Placement) -> bool:
-        """قيد 2 و3: لا تعارض للمدرس أو المكان | No instructor/room clash"""
+        """Constraints 2 and 3: prevent instructor and room conflicts."""
         # // TODO Kheir
         raise NotImplementedError("TODO Kheir: no_resource_conflict")
 
     def room_type_matches(self, p: Placement) -> bool:
-        """قيد 4: النظري في المدرج والعملي في المخبر | Room type matches"""
+        """Constraint 4: lectures use halls and labs use labs."""
         # // TODO Kheir
         raise NotImplementedError("TODO Kheir: room_type_matches")
 
     def within_availability(self, p: Placement) -> bool:
-        """قيد 5 و6: توفر المدرس والمكان | Instructor and room availability
+        """Constraints 5 and 6: instructor and room availability.
 
-        استخدم self.fits_availability مرتين.
+        Call self.fits_availability for both resources.
         """
         # // TODO Kheir
         raise NotImplementedError("TODO Kheir: within_availability")
 
     def can_place(self, p: Placement) -> bool:
-        """كل القيود الصلبة معاً | All hard constraints together
+        """Apply all hard constraints together.
 
-        ارفض الجلسة المجدولة سابقاً، ثم القيود من الأرخص إلى الأغلى.
+        Reject an already-scheduled session, then check constraints from
+        least expensive to most expensive.
         """
         # // TODO Kheir
         raise NotImplementedError("TODO Kheir: can_place")
@@ -51,10 +52,10 @@ class ConstraintsPart:
 # ============================================================================
 
 def ucs(start):
-    """البحث بالكلفة المنتظمة | Uniform-Cost Search
+    """Uniform-cost search.
 
-    frontier = [(0, next(counter), start)] و best = {start: 0}،
-    وكلفة كل ابن current_cost + child.cost.
+    Initialize frontier = [(0, next(counter), start)] and best = {start: 0}.
+    Each child costs current_cost + child.cost.
     """
     # // TODO Kheir
     raise NotImplementedError("TODO Kheir: ucs")

@@ -1,34 +1,8 @@
-const I18N = {
-ar:{app:"الجدول الذكي",sub:"جامعة دمشق — كلية الهندسة المعلوماتية",dashboard:"لوحة التحكم",data:"المدخلات",timetable:"الجدول النهائي",archive:"الأرشيف",team:"مهام الفريق",
-current:"المسألة الحالية",save:"حفظ في الأرشيف",solve:"توليد الجدول",solving:"جارٍ البحث…",lang:"English",dark:"الوضع الداكن",light:"الوضع الفاتح",
-cases:"حالات الاختبار",casesHint:"حمّل الحالة لتعديلها، أو شغّلها مباشرة.",load:"تحميل",run:"تشغيل",runAll:"تشغيل الكل",
-expected:"المتوقع",actual:"الناتج",solved:"يوجد حل",infeasible:"لا يوجد حل",invalid:"مدخلات مرفوضة",timeout:"انتهت المهلة",not_implemented:"بانتظار TODO",error:"خطأ برمجي",pass:"ناجح",fail:"راسب",
-courses:"المقررات",instructors:"المدرسون",rooms:"الأماكن",sessions:"الجلسات",add:"إضافة",edit:"تعديل",del:"حذف",cancel:"إلغاء",ok:"تأكيد",close:"إغلاق",
-id:"المعرّف (بالإنكليزية)",nameAr:"الاسم بالعربية",nameEn:"الاسم بالإنكليزية",name:"الاسم",year:"السنة",spec:"الاختصاص",lecturer:"مدرس النظري",lecDur:"مدة النظري",groups:"عدد الفئات العملية",labDur:"مدة العملي",engineers:"مهندسو العملي (بالتناوب على الفئات)",
-role:"الصفة",doctor:"دكتور",engineer:"مهندس",type:"النوع",hall:"مدرج",lab:"مخبر",lecture:"نظري",always:"متاح في كل الأوقات",availability:"التوفر",limited:"مقيّد",
-legendRoom:"انقر الخلية للتبديل: ✕ غير متاح، ✓ متاح",legendIns:"انقر الخلية للتبديل: ✕ غير متاح، ✓ متاح (إلزامي)، ★ متاح ومفضّل (مرن)",hours:"ساعة",
-exportJson:"تصدير JSON",importJson:"استيراد JSON",newEmpty:"مسألة فارغة",saved:"تم الحفظ في الأرشيف",loaded:"تم التحميل",needName:"اكتب اسماً للمسألة أولاً",badId:"المعرّف مطلوب: حروف إنكليزية وأرقام دون فراغات",dupId:"المعرّف مستخدم",inUse:"لا يمكن الحذف: مستخدم في مقرر",confirmDel:"تأكيد الحذف؟",badFile:"ملف غير صالح",unsaved:"استبدال المسألة الحالية؟ التغييرات غير المحفوظة ستضيع.",
-empty:"لا توجد بيانات بعد",savedProblems:"المسائل المحفوظة",runs:"سجل التشغيل",date:"التاريخ",open:"فتح",status:"الحالة",
-noResult:"لا يوجد جدول بعد. شغّل حالة اختبار أو اضغط «توليد الجدول».",pending:"الخوارزمية غير مكتملة بعد.",nextTask:"أول دالة ناقصة",showSample:"عرض جدول توضيحي جاهز",noSample:"لا يوجد جدول توضيحي لهذه المدخلات (متاح لحالات الاختبار القابلة للحل دون تعديل).",sampleNote:"جدول توضيحي جاهز لمعاينة التصميم — ليس ناتج خوارزميتكم.",
-all:"الكل",filterSpec:"الاختصاص",filterYear:"السنة",filterIns:"المدرس",filterRoom:"المكان",print:"طباعة",csv:"تصدير CSV",pdf:"تنزيل PDF",pdfLab:"عملي",pdfTitle:"تنزيل البرنامج بصيغة PDF",pdfPages:"الصفحات (صفحة لكل سنة واختصاص)",academicInput:"العام الدراسي",semesterInput:"الفصل",sem1:"الفصل الأول",sem2:"الفصل الثاني",download:"تنزيل",choosePage:"اختر صفحة واحدة على الأقل",
-uni:"جامعة دمشق",faculty:"كلية الهندسة المعلوماتية",program:"برنامج الدوام الأسبوعي",yearName:"السنة",y4:"الرابعة",y5:"الخامسة",dept:"قسم",academicYear:"للعام الدراسي",pdfLegend:"الخلايا البيضاء: محاضرات نظرية  •  الخلايا الملونة: جلسات عملية",sampleStamp:"جدول توضيحي للمعاينة — ليس ناتج الخوارزمية",violStamp:"تنبيه: هذا الجدول يخالف قيوداً صلبة",day:"اليوم",time:"الوقت",course:"المقرر",kind:"النوع",group:"الفئة",teacher:"المدرس",place:"المكان",details:"تفاصيل الجلسات",
-valid:"تحقق القيود الصلبة: لا مخالفات",violations:"مخالفات القيود",nodes:"الحالات المولدة",backtracks:"مرات التراجع",timeMs:"الزمن (ms)",memory:"الذاكرة (KB)",teachDays:"أيام الدوام المستخدمة",
-done:"مكتملة",todo:"متبقية",progress:"نسبة الإنجاز",
-sun:"الأحد",mon:"الاثنين",tue:"الثلاثاء",wed:"الأربعاء",thu:"الخميس",AI:"الذكاء الصنعي",SE:"هندسة البرمجيات",NET:"هندسة الشبكات"},
-en:{app:"Smart Timetable",sub:"Damascus University — Informatics Engineering",dashboard:"Dashboard",data:"Inputs",timetable:"Timetable",archive:"Archive",team:"Team tasks",
-current:"Current problem",save:"Save to archive",solve:"Generate timetable",solving:"Searching…",lang:"العربية",dark:"Dark mode",light:"Light mode",
-cases:"Test cases",casesHint:"Load a case to edit it, or run it directly.",load:"Load",run:"Run",runAll:"Run all",
-expected:"Expected",actual:"Actual",solved:"Solvable",infeasible:"No solution",invalid:"Input rejected",timeout:"Timed out",not_implemented:"Waiting on TODO",error:"Code error",pass:"Pass",fail:"Fail",
-courses:"Courses",instructors:"Instructors",rooms:"Rooms",sessions:"Sessions",add:"Add",edit:"Edit",del:"Delete",cancel:"Cancel",ok:"Confirm",close:"Close",
-id:"ID (Latin letters)",nameAr:"Arabic name",nameEn:"English name",name:"Name",year:"Year",spec:"Specialization",lecturer:"Lecturer",lecDur:"Lecture hours",groups:"Lab groups",labDur:"Lab hours",engineers:"Lab engineers (rotate over groups)",
-role:"Role",doctor:"Doctor",engineer:"Engineer",type:"Type",hall:"Hall",lab:"Lab",lecture:"Lecture",always:"Available at all times",availability:"Availability",limited:"Limited",
-legendRoom:"Click a cell: ✕ unavailable, ✓ available",legendIns:"Click a cell: ✕ unavailable, ✓ available (mandatory), ★ available and preferred (soft)",hours:"h",
-exportJson:"Export JSON",importJson:"Import JSON",newEmpty:"Empty problem",saved:"Saved to archive",loaded:"Loaded",needName:"Name the problem first",badId:"ID required: Latin letters and digits, no spaces",dupId:"ID already used",inUse:"Cannot delete: used by a course",confirmDel:"Delete this item?",badFile:"Invalid file",unsaved:"Replace the current problem? Unsaved changes will be lost.",
-empty:"Nothing here yet",savedProblems:"Saved problems",runs:"Run history",date:"Date",open:"Open",status:"Status",
-noResult:"No timetable yet. Run a test case or press “Generate timetable”.",pending:"The algorithm is not complete yet.",nextTask:"First missing function",showSample:"Show a prepared sample timetable",noSample:"No sample for these inputs (samples exist for unmodified solvable test cases).",sampleNote:"Prepared sample for previewing the design — not produced by your algorithm.",
-all:"All",filterSpec:"Specialization",filterYear:"Year",filterIns:"Instructor",filterRoom:"Room",print:"Print",csv:"Export CSV",pdf:"Download PDF",pdfLab:"Lab:",pdfTitle:"Download the timetable as PDF",pdfPages:"Pages (one per year and specialization)",academicInput:"Academic year",semesterInput:"Semester",sem1:"First semester",sem2:"Second semester",download:"Download",choosePage:"Choose at least one page",
-uni:"Damascus University",faculty:"Faculty of Informatics Engineering",program:"Weekly Timetable",yearName:"Year",y4:"4",y5:"5",dept:"Department of",academicYear:"Academic year",pdfLegend:"White cells: lectures  •  Coloured cells: labs",sampleStamp:"Sample timetable for preview — not produced by the algorithm",violStamp:"Warning: this timetable violates hard constraints",day:"Day",time:"Time",course:"Course",kind:"Type",group:"Group",teacher:"Instructor",place:"Room",details:"Session details",
-valid:"Hard constraints verified: no violations",violations:"Constraint violations",nodes:"Generated states",backtracks:"Backtracks",timeMs:"Time (ms)",memory:"Memory (KB)",teachDays:"Teaching days used",
-done:"Done",todo:"To do",progress:"Progress",
-sun:"Sunday",mon:"Monday",tue:"Tuesday",wed:"Wednesday",thu:"Thursday",AI:"Artificial Intelligence",SE:"Software Engineering",NET:"Networks"}
-};
+"use strict";
+let I18N = {};
+const I18N_READY = fetch("localization.json")
+  .then(response => {
+    if (!response.ok) throw new Error(`Failed to load translations (${response.status})`);
+    return response.json();
+  })
+  .then(catalog => { I18N = catalog; });

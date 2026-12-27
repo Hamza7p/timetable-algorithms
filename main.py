@@ -1,4 +1,4 @@
-"""تشغيل الخوارزميات من الطرفية:  python main.py --case easy --algorithm recursive"""
+"""Run search algorithms from the command line."""
 import argparse
 
 from app import schema

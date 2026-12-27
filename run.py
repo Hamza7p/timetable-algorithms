@@ -1,4 +1,4 @@
-"""تشغيل لوحة التحكم:  python run.py  [--port 8000] [--no-browser]"""
+"""Start the dashboard server."""
 import argparse
 import threading
 import webbrowser

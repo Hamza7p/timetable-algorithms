@@ -1,41 +1,42 @@
 """
-الجزء 5: DFS مع التراجع (الخوارزمية الأساسية) + التحقق  —  المسؤول: Zienab
+Part 5: Backtracking DFS and validation. Owner: Zienab.
 """
 
 
 class BacktrackingPart:
 
     def select_variable(self) -> str:
-        """اختيار الجلسة التالية (MRV) | Pick the next session
+        """Select the next session using minimum remaining values (MRV).
 
-        الجلسة غير المجدولة ذات أقل عدد من get_candidate_values،
-        وعند التساوي الأطول مدة.
+        Choose the unassigned session with the fewest get_candidate_values.
+        Break ties by choosing the longest duration.
         """
         # // TODO Zienab
         raise NotImplementedError("TODO Zienab: select_variable")
 
     def order_values(self, session_id: str) -> list:
-        """ترتيب القيم | Order the candidate values
+        """Order candidate placements.
 
-        ابدأ بالأبكر، ثم يمكن تجربة Least Constraining Value.
+        Try the earliest placements first; least-constraining-value ordering
+        can be added later.
         """
         # // TODO Zienab
         raise NotImplementedError("TODO Zienab: order_values")
 
     def has_dead_end(self) -> bool:
-        """التحقق الأمامي | Forward checking
+        """Perform forward checking.
 
-        True إذا بقيت جلسة غير مجدولة بلا أي قيمة ممكنة.
+        Return True if an unassigned session has no possible value.
         """
         # // TODO Zienab
         raise NotImplementedError("TODO Zienab: has_dead_end")
 
     @classmethod
     def validate_solution(cls, problem, placements) -> list:
-        """التحقق من الجدول الناتج | Verify a finished timetable
+        """Verify a completed timetable.
 
-        ابدأ بـ cls.load_problem(problem)، وطبّق الإسنادات واحداً واحداً
-        عبر can_place ثم place. أعد قائمة المخالفات (الفارغة = صحيح).
+        Start with cls.load_problem(problem) and apply placements one by one
+        using can_place and place. Return the violations, or an empty list.
         """
         # // TODO Zienab
         raise NotImplementedError("TODO Zienab: validate_solution")
@@ -46,11 +47,11 @@ class BacktrackingPart:
 # ============================================================================
 
 def dfs_recursive(current, visited):
-    """البحث بالعمق مع التراجع | Recursive DFS with backtracking
+    """Recursive depth-first search with backtracking.
 
-    إذا current في visited: None. أضفها. إذا is_final_state: أعدها.
-    لكل child في get_possible_next_states: استدعاء عودي، وأعد أول نتيجة.
-    عند فشل الابن: current.meter.backtracks += 1.
+    Return None if current is visited. Otherwise add it to visited and return
+    it if final. Recursively visit successors and return the first solution.
+    Increment current.meter.backtracks when a successor fails.
     """
     # // TODO Zienab
     raise NotImplementedError("TODO Zienab: dfs_recursive")
