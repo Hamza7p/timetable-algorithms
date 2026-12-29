@@ -8,8 +8,7 @@ class StatePart:
 
     def is_final_state(self) -> bool:
         """Return whether every session has been assigned."""
-        # // TODO Abd
-        raise NotImplementedError("TODO Abd: is_final_state")
+        return len(self.assignments) == len(self.sessions)
 
     def place(self, placement: Placement):
         """Return a new child state.
@@ -18,24 +17,30 @@ class StatePart:
         type(self)(self, self.problem, self.sessions, assignments, action),
         where action describes the transition.
         """
-        # // TODO Abd
-        raise NotImplementedError("TODO Abd: place")
-
+        new_assignments = dict(self.assignments)
+        new_assignments[placement.session_id] = placement
+        action = f"{placement.session_id} -> {placement.day} {placement.start} {placement.room_id}"
+        return type(self)(self, self.problem, self.sessions, new_assignments, action)
+        
     def state_key(self):
         """Return a hashable identity for this state.
 
         Assignment order does not matter; use a frozenset of assignments.
         """
-        # // TODO Abd
-        raise NotImplementedError("TODO Abd: state_key")
+        return frozenset(self.assignments.values())
 
     def get_path(self) -> list:
         """Return the states from the initial state to this one.
 
         Follow parent links to None, then reverse the collected path.
         """
-        # // TODO Abd
-        raise NotImplementedError("TODO Abd: get_path")
+        path = []
+        state = self
+        while state is not None:
+            path.append(state)
+            state = state.parent
+        path.reverse()
+        return path
 
 
 # ============================================================================
@@ -43,9 +48,18 @@ class StatePart:
 # ============================================================================
 
 def dfs(start):
-    """Iterative depth-first search.
+    """Iterative depth-first search."""
 
-    Start with stack = [start] and visited = set(). Return a goal state or None.
-    """
-    # // TODO Abd
-    raise NotImplementedError("TODO Abd: dfs")
+    stack = [start]
+    visited = set()
+    while stack:
+        current = stack.pop()
+        if current.is_final_state():
+            return current
+        if current in visited:
+            continue
+        visited.add(current)
+        for child in reversed(current.get_possible_next_states()):
+            if child not in visited:
+                stack.append(child)
+    return None
