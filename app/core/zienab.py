@@ -1,45 +1,99 @@
+
 """
 Part 5: Backtracking DFS and validation. Owner: Zienab.
 """
+
+from .models import DAYS
 
 
 class BacktrackingPart:
 
     def select_variable(self) -> str:
-        """Select the next session using minimum remaining values (MRV).
+        """Select the next session using MRV.
 
-        Choose the unassigned session with the fewest get_candidate_values.
+        Choose the unassigned session with the fewest candidate values.
         Break ties by choosing the longest duration.
         """
-        # // TODO Zienab
-        raise NotImplementedError("TODO Zienab: select_variable")
+
+        if not self.unassigned:
+            return None
+
+        best_session = None
+        best_count = float("inf")
+        best_duration = -1
+
+        for session_id in self.unassigned:
+            candidates = self.get_candidate_values(session_id)
+            candidate_count = len(candidates)
+
+            duration = self.sessions[session_id].duration
+
+            if (
+                candidate_count < best_count
+                or (
+                    candidate_count == best_count
+                    and duration > best_duration
+                )
+            ):
+                best_session = session_id
+                best_count = candidate_count
+                best_duration = duration
+
+        return best_session
 
     def order_values(self, session_id: str) -> list:
-        """Order candidate placements.
+        """Order candidate placements from earliest to latest."""
 
-        Try the earliest placements first; least-constraining-value ordering
-        can be added later.
-        """
-        # // TODO Zienab
-        raise NotImplementedError("TODO Zienab: order_values")
+        candidates = self.get_candidate_values(session_id)
+
+        return sorted(
+            candidates,
+            key=lambda p: (
+                DAYS.index(p.day),
+                p.start,
+                p.room_id
+            )
+        )
 
     def has_dead_end(self) -> bool:
-        """Perform forward checking.
+        """Return True if an unassigned session has no candidate."""
 
-        Return True if an unassigned session has no possible value.
-        """
-        # // TODO Zienab
-        raise NotImplementedError("TODO Zienab: has_dead_end")
+        for session_id in self.unassigned:
+            if not self.get_candidate_values(session_id):
+                return True
+
+        return False
 
     @classmethod
     def validate_solution(cls, problem, placements) -> list:
-        """Verify a completed timetable.
+        """Verify a completed timetable."""
 
-        Start with cls.load_problem(problem) and apply placements one by one
-        using can_place and place. Return the violations, or an empty list.
-        """
-        # // TODO Zienab
-        raise NotImplementedError("TODO Zienab: validate_solution")
+        violations = []
+
+        state = cls.load_problem(problem)
+
+        for placement in placements:
+
+            if placement.session_id not in state.sessions:
+                violations.append(
+                    f"Unknown session: {placement.session_id}"
+                )
+                continue
+
+            if not state.can_place(placement):
+                violations.append(
+                    f"Invalid placement for session: {placement.session_id}"
+                )
+                continue
+
+            state = state.place(placement)
+
+        for session_id in state.unassigned:
+            violations.append(
+                f"Unassigned session: {session_id}"
+            )
+
+        return violations
 
 
 # ============================================================================
@@ -47,11 +101,31 @@ class BacktrackingPart:
 # ============================================================================
 
 def dfs_recursive(current, visited):
-    """Recursive depth-first search with backtracking.
+    """Recursive depth-first search with backtracking."""
 
-    Return None if current is visited. Otherwise add it to visited and return
-    it if final. Recursively visit successors and return the first solution.
-    Increment current.meter.backtracks when a successor fails.
-    """
-    # // TODO Zienab
-    raise NotImplementedError("TODO Zienab: dfs_recursive")
+    # If this state was already visited, stop this branch.
+    if current in visited:
+        return None
+
+    # Remember the current state.
+    visited.add(current)
+
+    # If all sessions are scheduled, we found a solution.
+    if current.is_final_state():
+        return current
+
+    # Explore successor states one by one.
+    for child in current.get_possible_next_states():
+
+        result = dfs_recursive(child, visited)
+
+        # Return the first solution we find.
+        if result is not None:
+            return result
+
+        # This successor did not lead to a solution.
+        current.meter.backtracks += 1
+
+    # No successor led to a solution.
+    return None
+
